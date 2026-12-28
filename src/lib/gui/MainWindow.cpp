@@ -89,7 +89,7 @@ MainWindow::MainWindow()
 {
   ui->setupUi(this);
 
-  setWindowIcon(QIcon::fromTheme(kRevFqdnName));
+  setWindowIcon(appIcon());
 
   addDockWidget(Qt::BottomDockWidgetArea, m_logDock);
 
@@ -850,18 +850,15 @@ void MainWindow::saveSettings() const
 
 void MainWindow::setTrayIcon()
 {
-  static const auto fallbackPath = QStringLiteral(":/icons/%1-%2/apps/64/%3");
+  static const auto fallbackPath = QStringLiteral(":/icons/%1-%2/apps/64/%3.svg");
 
-  QString themeIcon = kRevFqdnName;
   if (!Settings::value(Settings::Gui::SymbolicTrayIcon).toBool()) {
     if (deskflow::platform::isMac())
-      m_trayIcon->setIcon(QIcon::fromTheme(themeIcon));
+      m_trayIcon->setIcon(appIcon());
     else
-      m_trayIcon->setIcon(QIcon(fallbackPath.arg(kAppId, QStringLiteral("dark"), themeIcon)));
+      m_trayIcon->setIcon(QIcon(fallbackPath.arg(kAppId, QStringLiteral("dark"), appIconName(false))));
     return;
   }
-
-  themeIcon.append(QStringLiteral("-symbolic"));
 
   if (deskflow::platform::isWindows()) {
     QSettings settings(
@@ -870,11 +867,11 @@ void MainWindow::setTrayIcon()
     );
     const QString theme = settings.value(QStringLiteral("SystemUsesLightTheme"), 1).toBool() ? QStringLiteral("light")
                                                                                              : QStringLiteral("dark");
-    m_trayIcon->setIcon(QIcon(fallbackPath.arg(kAppId, theme, themeIcon)));
+    m_trayIcon->setIcon(QIcon(fallbackPath.arg(kAppId, theme, appIconName(true))));
     return;
   }
 
-  auto icon = QIcon::fromTheme(themeIcon, QIcon(fallbackPath.arg(kAppId, iconMode(), themeIcon)));
+  auto icon = appIcon(true);
   icon.setIsMask(true);
   m_trayIcon->setIcon(icon);
 }
@@ -1166,7 +1163,7 @@ void MainWindow::changeEvent(QEvent *e)
   QMainWindow::changeEvent(e);
   if (e->type() == QEvent::PaletteChange) {
     updateIconTheme();
-    setWindowIcon(QIcon::fromTheme(kRevFqdnName));
+    setWindowIcon(appIcon());
     setTrayIcon();
   } else if (e->type() == QEvent::LanguageChange) {
     ui->retranslateUi(this);
@@ -1232,7 +1229,7 @@ void MainWindow::showConfigureServer(const QString &message)
 {
   ServerConfigDialog dialog(this, serverConfig());
   dialog.message(message);
-  if ((dialog.exec() == QDialog::Accepted) && m_coreProcess.isStarted()) {
+  if ((dialog.exec() == QDialog::Accepted) && !dialog.displayOnlyChange() && m_coreProcess.isStarted()) {
     m_coreProcess.restart();
   }
 }

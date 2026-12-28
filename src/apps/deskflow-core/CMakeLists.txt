@@ -47,6 +47,22 @@ install(
 
 if(APPLE AND MAC_PERSONAL_BUILD)
   set_target_properties(${target} PROPERTIES OUTPUT_NAME "${CMAKE_PROJECT_NAME}-personal-core")
+  if(CMAKE_OSX_DEPLOYMENT_TARGET VERSION_GREATER_EQUAL "15.0")
+    set(window_sources "${CMAKE_SOURCE_DIR}/src/lib/window-share/Sources")
+    file(GLOB window_files CONFIGURE_DEPENDS "${window_sources}/*.swift")
+    set(window_object "${CMAKE_CURRENT_BINARY_DIR}/WindowSharing.o")
+    add_custom_command(
+      OUTPUT "${window_object}"
+      COMMAND xcrun swiftc -parse-as-library -whole-module-optimization -O
+              -target "${CMAKE_SYSTEM_PROCESSOR}-apple-macosx${CMAKE_OSX_DEPLOYMENT_TARGET}"
+              -module-name DeskflowWindows -emit-object ${window_files} -o "${window_object}"
+      DEPENDS ${window_files}
+      VERBATIM
+    )
+    target_sources(${target} PRIVATE "${window_object}")
+    target_compile_definitions(${target} PRIVATE DESKFLOW_WINDOW_SHARING)
+    target_link_directories(${target} PRIVATE "${CMAKE_OSX_SYSROOT}/usr/lib/swift" "/usr/lib/swift")
+  endif()
 endif()
 
 if(BUILD_OSX_BUNDLE)

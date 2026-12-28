@@ -27,6 +27,7 @@
 
 #ifdef Q_OS_MACOS
 #include "common/Settings.h"
+#include "common/WindowSharing.h"
 #include "platform/OSXInput.h"
 #include "deskflow/ProtocolUtil.h"
 #endif
@@ -286,6 +287,20 @@ void Server::adoptClient(BaseClientProxy *client)
   LOG_DEBUG("client \"%s\" has connected", getName(client).c_str());
   ipcSendConnectionState(deskflow::core::ConnectionState::Connected);
   sendConnectedClientsIpc();
+
+#ifdef Q_OS_MACOS
+  if (deskflow::startWindowSharing) {
+    using enum Direction;
+    using Edge = deskflow::WindowEdge;
+    const auto primary = getName(m_primaryClient);
+    for (auto [direction, edge] : {std::pair{Left, Edge::Left}, {Right, Edge::Right}, {Top, Edge::Top}, {Bottom, Edge::Bottom}}) {
+      if (m_config->getNeighbor(primary, direction, 0.5f, nullptr) == getName(client)) {
+        deskflow::startWindowSharing(client->getStream(), edge);
+        break;
+      }
+    }
+  }
+#endif
 
   // send configuration options to client
   sendOptions(client);
@@ -1641,6 +1656,38 @@ void Server::onMouseUp(ButtonID id)
   m_active->mouseUp(id);
 }
 
+#ifdef Q_OS_MACOS
+int Server::routeDisplayMotion(int32_t oldX, int32_t oldY)
+{
+  if (!deskflow::displayMove || m_clients.size() != 2)
+    return -1;
+
+  auto *peer = m_clients.begin()->second;
+  if (peer == m_primaryClient)
+    peer = m_clients.rbegin()->second;
+  const bool primary = m_active == m_primaryClient;
+  int32_t tx = 0, ty = 0;
+  const auto edge = deskflow::displayMove(
+      reinterpret_cast<uintptr_t>(peer->getStream()), primary, oldX, oldY, &m_x, &m_y, &tx, &ty
+  );
+  if (edge < 0)
+    return -1;
+
+  if (edge == 0) {
+    noSwitch(m_x, m_y);
+  } else {
+    auto *destination = primary ? peer : m_primaryClient;
+    if (isSwitchOkay(destination, static_cast<Direction>(edge), tx, ty, m_x, m_y)) {
+      switchComputer(destination, tx, ty, false);
+      return 1;
+    }
+  }
+  if (!primary && (oldX != m_x || oldY != m_y))
+    m_active->mouseMove(m_x, m_y);
+  return 0;
+}
+#endif
+
 bool Server::onMouseMovePrimary(int32_t x, int32_t y)
 {
   LOG_VERBOSE("onMouseMovePrimary %d,%d", x, y);
@@ -1662,6 +1709,11 @@ bool Server::onMouseMovePrimary(int32_t x, int32_t y)
   // save position
   m_x = x;
   m_y = y;
+
+#ifdef Q_OS_MACOS
+  if (const auto result = routeDisplayMotion(x - m_xDelta, y - m_yDelta); result >= 0)
+    return result == 1;
+#endif
 
   // get computer shape
   int32_t ax;
@@ -1789,6 +1841,11 @@ void Server::onMouseMoveSecondary(int32_t dx, int32_t dy)
   // accumulate motion
   m_x += dx;
   m_y += dy;
+
+#ifdef Q_OS_MACOS
+  if (routeDisplayMotion(xOld, yOld) >= 0)
+    return;
+#endif
 
   // get computer shape
   int32_t ax;
@@ -1962,6 +2019,10 @@ bool Server::removeClient(BaseClientProxy *client)
     return false;
   }
 
+#ifdef Q_OS_MACOS
+  if (client != m_primaryClient && deskflow::stopWindowSharing)
+    deskflow::stopWindowSharing(client->getStream());
+#endif
   // remove event handlers
   m_events->removeHandler(ComputerShapeChanged, client->getEventTarget());
   m_events->removeHandler(ClipboardGrabbed, client->getEventTarget());

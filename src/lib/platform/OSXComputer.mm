@@ -29,6 +29,7 @@
 #include "mt/Thread.h"
 #include "platform/OSXClipboard.h"
 #include "platform/OSXEventQueueBuffer.h"
+#include "platform/OSXInputSource.h"
 #include "platform/OSXKeyState.h"
 #include "platform/OSXMediaKeySupport.h"
 #include "platform/OSXPasteboardPeeker.h"
@@ -74,7 +75,7 @@ std::string getProcessName(int pid);
 // TODO: upgrade deprecated function usage in these functions.
 void setZeroSuppressionInterval();
 void avoidSupression();
-void logCursorVisibility();
+bool cursorReportedVisible();
 void avoidHesitatingCursor();
 
 //
@@ -123,6 +124,8 @@ OSXComputer::OSXComputer(IEventQueue *events, bool isPrimary, bool enableLangSyn
   try {
     m_screensaver = new OSXScreenSaver(m_events, getEventTarget());
     m_keyState = new OSXKeyState(m_events, AppUtil::instance().getKeyboardLayoutList(), enableLangSync);
+    if (!m_isPrimary && Settings::thunderboltAuto())
+      m_keyState->setInputSourceToggle(OSXInputSource::toggleKorean);
 
     if (Settings::value(Settings::Core::PreventSleep).toBool()) {
       m_powerManager.disableSleep();
@@ -670,7 +673,8 @@ void OSXComputer::showCursor()
   // appears to fix "mouse randomly not showing" bug
   m_cursorDiagnostics.record("associate-show", CGAssociateMouseAndMouseCursorPosition(true));
 
-  logCursorVisibility();
+  if (!cursorReportedVisible())
+    LOG_DEBUG("cursor reported hidden immediately after show");
 }
 
 void OSXComputer::cancelCursorRetry()
@@ -685,19 +689,27 @@ void OSXComputer::cancelCursorRetry()
 void OSXComputer::scheduleCursorRetry()
 {
   cancelCursorRetry();
-  // macOS can reveal the cursor after the last queued motion reaches the menu bar.
-  // Keep the mouse detached while the client has focus.
-  m_cursorRetry = m_events->newOneShotTimer(0.12, nullptr);
-  m_events->addHandler(EventTypes::Timer, m_cursorRetry, [this](const auto &) {
+  // A queued move or Dock parking can reveal the client cursor after leave.
+  // Check once after a frame. Preserve the server's later menu-bar refresh.
+  const deskflow::mac::CursorHideRetry retry{m_isPrimary};
+  m_cursorRetry = m_events->newOneShotTimer(retry.delaySeconds(), nullptr);
+  m_events->addHandler(EventTypes::Timer, m_cursorRetry, [this, retry](const auto &) {
     cancelCursorRetry();
-    if (m_isOnComputer || m_cursorHideCount >= 2)
+    if (!retry.shouldHide(m_isOnComputer, m_cursorHideCount))
       return;
+    // The visibility hint can already be false while the external screen
+    // still shows the last frame. Never use it to suppress this refresh.
+    if (!m_isPrimary)
+      m_cursorDiagnostics.record(cursorReportedVisible() ? "hide-check-visible" : "hide-check-hidden");
     const auto error = CGDisplayHideCursor(m_displayID);
     m_cursorDiagnostics.record("hide-retry", error);
-    if (error == kCGErrorSuccess)
+    if (error == kCGErrorSuccess) {
       ++m_cursorHideCount;
-    else
-      LOG_WARN("could not refresh server cursor hiding");
+      if (!m_isPrimary)
+        m_cursorDiagnostics.record(cursorReportedVisible() ? "retry-visible" : "retry-hidden");
+    } else {
+      LOG_WARN("could not refresh cursor hiding, error=%d", error);
+    }
   });
 }
 
@@ -719,8 +731,6 @@ void OSXComputer::hideCursor()
 
   // appears to fix "mouse randomly not hiding" bug
   m_cursorDiagnostics.record("associate-hide", CGAssociateMouseAndMouseCursorPosition(true));
-
-  logCursorVisibility();
 
   if (error == kCGErrorSuccess && !m_cursorHideCount)
     ++m_cursorHideCount;
@@ -880,8 +890,14 @@ void OSXComputer::leave()
 {
   m_cursorDiagnostics.record("leave");
   if (!m_isPrimary && m_isOnComputer && m_buttonState.getFirstButtonDown() == -1 &&
-      Settings::value(Settings::Mac::AvoidDock).toBool())
-    deskflow::mac::RemoteInput::parkCursor();
+      Settings::value(Settings::Mac::AvoidDock).toBool()) {
+    if (const auto target = deskflow::mac::RemoteInput::cursorParkingTarget()) {
+      // A silent warp leaves the Dock hovering over the previous icon. Queue
+      // a final move after any in-flight input so it observes the pointer exit.
+      fakeMouseMove(static_cast<int32_t>(target->x), static_cast<int32_t>(target->y));
+      m_cursorDiagnostics.record("dock-exit");
+    }
+  }
   hideCursor();
 
   if (m_isPrimary) {
@@ -897,7 +913,7 @@ void OSXComputer::leave()
 
   // now off computer
   m_isOnComputer = false;
-  if (m_isPrimary)
+  if (m_isPrimary || Settings::thunderboltAuto())
     scheduleCursorRetry();
   if (m_trackpad)
     deskflow::mac::RemoteInput::setTarget(this);
@@ -2082,12 +2098,10 @@ void avoidSupression()
   );
 }
 
-void logCursorVisibility()
+bool cursorReportedVisible()
 {
-  // CGCursorIsVisible is probably deprecated because its unreliable.
-  if (!CGCursorIsVisible()) {
-    LOG_WARN("cursor may not be visible");
-  }
+  // This legacy signal is a hint. Only successful Quartz calls change our hide count.
+  return CGCursorIsVisible() != 0;
 }
 
 void avoidHesitatingCursor()

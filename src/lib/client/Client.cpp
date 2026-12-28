@@ -21,6 +21,9 @@
 #include "deskflow/DeskflowException.h"
 #include "deskflow/IPlatformComputer.h"
 #include "deskflow/PacketStreamFilter.h"
+#ifdef Q_OS_MACOS
+#include "common/WindowSharing.h"
+#endif
 #include "deskflow/ProtocolTypes.h"
 #include "deskflow/ProtocolUtil.h"
 #include "deskflow/StreamChunker.h"
@@ -168,6 +171,10 @@ void Client::refuseConnection(deskflow::core::ConnectionRefusal reason, const ch
 
 void Client::handshakeComplete()
 {
+#ifdef Q_OS_MACOS
+  if (deskflow::startWindowSharing)
+    deskflow::startWindowSharing(m_stream, deskflow::WindowEdge::Client);
+#endif
   m_ready = true;
   m_computer->enable();
   if (m_relativeMouseMoves && !m_hasRelativeRestorePosition) {
@@ -566,6 +573,10 @@ void Client::cleanupTimer()
 
 void Client::cleanupStream()
 {
+#ifdef Q_OS_MACOS
+  if (m_stream && deskflow::stopWindowSharing)
+    deskflow::stopWindowSharing(m_stream);
+#endif
   delete m_stream;
   m_stream = nullptr;
 }

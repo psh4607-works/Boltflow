@@ -18,6 +18,11 @@
 #include "dialogs/HotkeyDialog.h"
 #include "gui/widgets/SettingsDialogButtonBox.h"
 
+#ifdef Q_OS_MACOS
+#include "gui/widgets/DisplayArrangement.h"
+#include <QPushButton>
+#include <QVBoxLayout>
+#endif
 #include <QFileDialog>
 #include <QMessageBox>
 
@@ -49,12 +54,53 @@ ServerConfigDialog::ServerConfigDialog(QWidget *parent, ServerConfig &config)
   if (!deskflow::platform::isWindows())
     ui->cbWin32KeepForeground->setVisible(false);
   initConnections();
+#ifdef Q_OS_MACOS
+  if (Settings::thunderboltAuto()) {
+    auto *tab = ui->tabComputers;
+    auto *management = new QWidget(tab);
+    management->setLayout(tab->layout());
+    auto *layout = new QVBoxLayout(tab);
+    m_displays =
+        new DisplayArrangement(QDir::homePath() + "/Library/Application Support/DeskflowPersonal/Displays", tab);
+    QStringList clients;
+    for (const auto &computer : m_serverConfig.computers()) {
+      if (!computer.isServer() && !computer.name().isEmpty())
+        clients.append(computer.name());
+    }
+    m_displays->setComputerNames(m_serverConfig.getServerName(), clients.size() == 1 ? clients.front() : QString());
+    auto *toggle = new QPushButton(tab);
+    toggle->setObjectName("manageComputers");
+    toggle->setAutoDefault(false);
+    toggle->setCheckable(true);
+    layout->addWidget(m_displays, 1);
+    layout->addWidget(management, 1);
+    layout->addWidget(toggle, 0, Qt::AlignRight);
+    const auto showManagement = [this, management, toggle](bool manage) {
+      m_displays->setVisible(!manage);
+      management->setVisible(manage);
+      const bool korean = tr("Computers") == QStringLiteral("컴퓨터");
+      toggle->setText(
+          manage ? (korean ? QStringLiteral("디스플레이 배치") : tr("Arrange Displays"))
+                 : (korean ? QStringLiteral("컴퓨터 관리") : tr("Manage Computers"))
+      );
+    };
+    connect(toggle, &QPushButton::toggled, this, showManagement);
+    showManagement(false);
+    connect(m_displays, &DisplayArrangement::changed, this, &ServerConfigDialog::setButtonBoxEnabledButtons);
+    m_displays->setEnabled(Settings::isWritable());
+    setButtonBoxEnabledButtons();
+  }
+#endif
 }
 
 ServerConfigDialog::~ServerConfigDialog() = default;
 
 bool ServerConfigDialog::addClient(const QString &clientName)
 {
+#ifdef Q_OS_MACOS
+  if (auto *toggle = ui->tabComputers->findChild<QPushButton *>("manageComputers"))
+    toggle->setChecked(true);
+#endif
   return addComputer(clientName, true);
 }
 
@@ -70,6 +116,19 @@ void ServerConfigDialog::save()
       return;
     }
   }
+#ifdef Q_OS_MACOS
+  if (m_displays && m_displays->modified()) {
+    if (!m_displays->save()) {
+      QMessageBox::warning(this, windowTitle(), tr("Could not save the display arrangement."));
+      return;
+    }
+    if (!isGeneralConfigModified() && m_originalServerConfig == m_serverConfig) {
+      m_displayOnlyChange = true;
+      QDialog::accept();
+      return;
+    }
+  }
+#endif
   // now that the dialog has been accepted, copy the new server config to the
   // original one, which is a reference to the one in MainWindow.
   setOriginalServerConfig(serverConfig());
@@ -429,6 +488,10 @@ void ServerConfigDialog::loadFromConfig()
 
 void ServerConfigDialog::resetFromSettings()
 {
+#ifdef Q_OS_MACOS
+  if (m_displays)
+    m_displays->reset();
+#endif
   m_serverConfig = m_originalServerConfig;
   m_serverConfig.setConfigFile(m_originalServerConfigUsesExternalFile);
   m_serverConfig.setUseExternalConfig(m_originalServerConfigIsExternal);
@@ -524,6 +587,10 @@ void ServerConfigDialog::initConnections() const
 void ServerConfigDialog::updateControls() const
 {
   const bool writable = Settings::isWritable();
+#ifdef Q_OS_MACOS
+  if (m_displays)
+    m_displays->setEnabled(writable);
+#endif
   ui->cbDefaultLockToComputerState->setEnabled(writable);
   ui->cbDisableLockToComputer->setEnabled(writable);
   ui->cbEnableClipboard->setEnabled(writable);
@@ -631,7 +698,16 @@ bool ServerConfigDialog::isGeneralConfigDefault() const
 void ServerConfigDialog::setButtonBoxEnabledButtons() const
 {
   const bool writable = Settings::isWritable();
-  m_buttonBox->enableSave(writable && (isGeneralConfigModified() || !(m_originalServerConfig == m_serverConfig)));
-  m_buttonBox->enableReset(writable && (isGeneralConfigModified() || !(m_originalServerConfig == m_serverConfig)));
+  bool modified = isGeneralConfigModified() || !(m_originalServerConfig == m_serverConfig);
+#ifdef Q_OS_MACOS
+  modified |= m_displays && m_displays->modified();
+#endif
+  bool canSave = writable && modified;
+#ifdef Q_OS_MACOS
+  if (m_displays && m_displays->modified())
+    canSave &= m_displays->connected();
+#endif
+  m_buttonBox->enableSave(canSave);
+  m_buttonBox->enableReset(writable && modified);
   m_buttonBox->enableRestoreDefaults(writable && !isGeneralConfigDefault() && ui->tabWidget->currentIndex() == 2);
 }

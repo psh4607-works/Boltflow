@@ -16,7 +16,7 @@
 #include <deskflow/unix/XkbLayoutsParser.h>
 #elif defined(Q_OS_MACOS)
 #include <Carbon/Carbon.h>
-#include <platform/OSXAutoTypes.h>
+#include <platform/OSXInputSource.h>
 #endif
 
 AppUtilUnix::AppUtilUnix(const IEventQueue *)
@@ -138,24 +138,7 @@ std::string AppUtilUnix::getCurrentLanguageCode()
   result = XkbLayoutsParser::convertLayoutToISO(result);
 
 #elif defined(Q_OS_MACOS)
-  AutoTISInputSourceRef source(nullptr, CFRelease);
-  CFArrayRef layoutLanguages = nullptr;
-  {
-    std::scoped_lock lock(g_tisMutex);
-    source = AutoTISInputSourceRef(TISCopyCurrentKeyboardInputSource(), CFRelease);
-    if (source)
-      layoutLanguages = (CFArrayRef)TISGetInputSourceProperty(source.get(), kTISPropertyInputSourceLanguages);
-  }
-  char temporaryCString[128] = {0};
-  for (CFIndex index = 0; layoutLanguages && index < CFArrayGetCount(layoutLanguages); index++) {
-    auto languageCode = (CFStringRef)CFArrayGetValueAtIndex(layoutLanguages, index);
-    if (!languageCode || !CFStringGetCString(languageCode, temporaryCString, 128, kCFStringEncodingUTF8)) {
-      continue;
-    }
-
-    result = std::string(temporaryCString);
-    break;
-  }
+  result = OSXInputSource::current().language;
 #endif
   return result;
 }

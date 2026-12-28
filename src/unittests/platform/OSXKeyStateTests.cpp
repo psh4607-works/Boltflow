@@ -9,6 +9,9 @@
 #include "OSXKeyStateTests.h"
 
 #include "base/EventQueue.h"
+#include "platform/OSXInputSource.h"
+
+#include <thread>
 
 #define SHIFT_ID_L kKeyShift_L
 #define SHIFT_ID_R kKeyShift_R
@@ -53,6 +56,119 @@ void OSXKeyStateTests::mapModifiersFromOSX_OSXMask()
   uint32_t numMask = 0 | kCGEventFlagMaskNumericPad;
   outMask = keyState.mapModifiersFromOSX(numMask);
   QCOMPARE(outMask, KeyModifierNumLock);
+}
+
+void OSXKeyStateTests::translateKeyOnEventTapThread()
+{
+  deskflow::KeyMap keyMap;
+  EventQueue eventQueue;
+  OSXKeyState keyState(&eventQueue, keyMap, {"en"}, true);
+  auto event = CGEventCreateKeyboardEvent(nullptr, kVK_ANSI_A, true);
+  QVERIFY(event);
+  CGEventSetFlags(event, 0);
+  KeyModifierMask mask = 0;
+  OSXKeyState::KeyIDs expected;
+  const auto button = keyState.mapKeyFromEvent(expected, &mask, event);
+  OSXKeyState::KeyIDs actual;
+  KeyButton translated = 0;
+  const auto source = OSXInputSource::current();
+  OSXInputSource::Snapshot copy;
+  std::thread worker([&] {
+    translated = keyState.mapKeyFromEvent(actual, &mask, event);
+    copy = OSXInputSource::current();
+  });
+  worker.join();
+  CFRelease(event);
+  QVERIFY(button != 0);
+  QCOMPARE(copy.language, source.language);
+  QCOMPARE(copy.layoutId, source.layoutId);
+  QCOMPARE(translated, button);
+  QCOMPARE(actual, expected);
+}
+
+void OSXKeyStateTests::controlSpaceFromExternalKeyboard()
+{
+  deskflow::KeyMap keyMap;
+  EventQueue eventQueue;
+  OSXKeyState keyState(&eventQueue, keyMap, {"en", "ko"}, false);
+  // The modifier can already be held when the pointer enters the remote screen.
+  auto event = CGEventCreateKeyboardEvent(nullptr, kVK_Space, true);
+  QVERIFY(event);
+  CGEventSetFlags(event, kCGEventFlagMaskControl);
+  KeyModifierMask mask = 0;
+  OSXKeyState::KeyIDs keys;
+  const auto button = keyState.mapKeyFromEvent(keys, &mask, event);
+  CFRelease(event);
+  QCOMPARE(button, kVK_Space + 1);
+  QCOMPARE(keys, OSXKeyState::KeyIDs{' '});
+  QCOMPARE(mask, KeyModifierControl);
+
+  // Inspect the generated sequence without injecting any system keys.
+  class RecordingKeyState : public OSXKeyState
+  {
+  public:
+    using OSXKeyState::OSXKeyState;
+    std::vector<KeyButton> pressed;
+    std::vector<int> groups;
+    int32_t pollActiveGroup() const override
+    {
+      return 0;
+    }
+    void fakeKey(const Keystroke &key) override
+    {
+      if (key.m_type == Keystroke::KeyType::Group) {
+        groups.push_back(key.m_data.m_group.m_group);
+      } else if (key.m_data.m_button.m_press) {
+        pressed.push_back(key.m_data.m_button.m_button);
+      }
+    }
+  };
+  RecordingKeyState client(&eventQueue, {"en", "ko"}, true);
+  client.updateKeyMap();
+  client.fakeKeyDown(' ', mask, button, "ko");
+  client.fakeKeyUp(button);
+  QVERIFY(client.pressed.size() >= 2);
+  QCOMPARE(client.pressed.front(), kVK_Control + 1);
+  QCOMPARE(client.pressed.back(), kVK_Space + 1);
+  client.fakeKeyDown('a', 0, 1, "ko");
+  client.fakeKeyUp(1);
+  QVERIFY(client.groups.empty());
+
+  auto plainSpace = CGEventCreateKeyboardEvent(nullptr, kVK_Space, true);
+  QVERIFY(plainSpace);
+  CGEventSetFlags(plainSpace, 0);
+  keyState.mapKeyFromEvent(keys, &mask, plainSpace);
+  CFRelease(plainSpace);
+  QCOMPARE(keys, OSXKeyState::KeyIDs{' '});
+  // OSXComputer strips the internal printable-key marker before transmission.
+  QCOMPARE(mask & ~KeyModifierAltGr, 0);
+
+  int switches = 0;
+  client.setInputSourceToggle([&] {
+    ++switches;
+    return true;
+  });
+  client.pressed.clear();
+  client.fakeKeyDown(' ', KeyModifierControl, button, "en");
+  client.fakeKeyDown(' ', KeyModifierControl, button, "en");
+  client.fakeKeyRepeat(' ', KeyModifierControl, 4, button, "en");
+  client.fakeKeyUp(button);
+  QCOMPARE(switches, 1);
+  QVERIFY(client.pressed.empty());
+  client.fakeKeyDown(' ', KeyModifierControl, button, "en");
+  client.fakeAllKeysUp();
+  client.fakeKeyDown(' ', KeyModifierControl, button, "en");
+  client.fakeKeyUp(button);
+  QCOMPARE(switches, 3);
+  client.fakeKeyDown(' ', KeyModifierControl | KeyModifierShift, button, "en");
+  client.fakeKeyUp(button);
+  QCOMPARE(switches, 3);
+  QVERIFY(!client.pressed.empty());
+  client.setInputSourceToggle([] { return false; });
+  client.pressed.clear();
+  client.fakeKeyDown(' ', KeyModifierControl, button, "ko");
+  client.fakeKeyUp(button);
+  QVERIFY(client.pressed.size() >= 2);
 }
 
 void OSXKeyStateTests::fakePollShift()

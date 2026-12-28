@@ -9,6 +9,8 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 if(APPLE)
   set (platform_sources
     OSXHelpers.h
+    widgets/DisplayArrangement.cpp
+    widgets/DisplayArrangement.h
     OSXHelpers.mm
     core/OSXNetworkMonitor.mm
     core/ThunderboltLink.cpp

@@ -25,6 +25,11 @@
 #include <memory>
 #include <openssl/err.h>
 #include <openssl/ssl.h>
+#ifdef __APPLE__
+#include <QHostAddress>
+#include <QUuid>
+#include <sys/socket.h>
+#endif
 
 //
 // SecureSocket
@@ -275,6 +280,41 @@ int SecureSocket::secureWrite(const void *buffer, int size, int &wrote)
   // parent handle the case
   return wrote;
 }
+
+#ifdef __APPLE__
+bool SecureSocket::windowChannel(QString &local, QString &peer, QByteArray &key)
+{
+  std::scoped_lock lock{ssl_mutex_};
+  if (!m_secureReady || m_fatal || m_securityLevel != SecurityLevel::PeerAuth || !m_ssl || !m_ssl->m_ssl)
+    return false;
+
+  const int fd = SSL_get_fd(m_ssl->m_ssl);
+  sockaddr_storage src{}, dst{};
+  socklen_t srcSize = sizeof(src), dstSize = sizeof(dst);
+  auto *from = reinterpret_cast<sockaddr *>(&src);
+  auto *to = reinterpret_cast<sockaddr *>(&dst);
+  if (getsockname(fd, from, &srcSize) || getpeername(fd, to, &dstSize))
+    return false;
+  QHostAddress source(from), destination(to);
+  if (!source.isLinkLocal() || !destination.isLinkLocal())
+    return false;
+  if (source.protocol() == QAbstractSocket::IPv6Protocol) {
+    source.setScopeId("bridge0");
+    destination.setScopeId("bridge0");
+  }
+  local = source.toString();
+  peer = destination.toString();
+
+  // Both endpoints derive the same ephemeral PSK without sending a pairing key.
+  constexpr char label[] = "EXPORTER-Deskflow-Window-1";
+  unsigned char bytes[16];
+  if (SSL_export_keying_material(m_ssl->m_ssl, bytes, sizeof(bytes), label, sizeof(label)-1, nullptr, 0, 0) != 1)
+    return false;
+  key = QUuid::fromRfc4122(QByteArray(reinterpret_cast<const char *>(bytes), sizeof(bytes))).toByteArray(QUuid::WithoutBraces);
+  OPENSSL_cleanse(bytes, sizeof(bytes));
+  return true;
+}
+#endif
 
 bool SecureSocket::isSecureReady() const
 {

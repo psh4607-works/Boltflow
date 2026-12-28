@@ -18,6 +18,7 @@ class IEventQueue;
 class SocketMultiplexer;
 class ISocketMultiplexerJob;
 class QString;
+class QByteArray;
 
 struct Ssl;
 
@@ -59,6 +60,9 @@ public:
     m_fatal = b;
   }
   bool isSecureReady() const;
+#ifdef __APPLE__
+  bool windowChannel(QString &local, QString &peer, QByteArray &key);
+#endif
   void secureConnect();
   void secureAccept();
   int secureRead(void *buffer, int size, int &read);

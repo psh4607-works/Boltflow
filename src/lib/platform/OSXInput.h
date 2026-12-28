@@ -21,12 +21,14 @@ inline std::optional<CGPoint> parkingPoint(CGRect display, CGRect dock, CGPoint 
 
   const auto overlap = CGRectIntersection(display, dock);
   const bool right = overlap.size.height > overlap.size.width && CGRectGetMidX(overlap) > CGRectGetMidX(display);
-  const CGPoint local{
-      right ? 0 : display.size.width - 1, display.size.height - std::min(120., display.size.height / 2)
+  // Quartz mouse events use desktop coordinates, including negative display origins.
+  const CGPoint target{
+      right ? CGRectGetMinX(display) : CGRectGetMaxX(display) - 1,
+      CGRectGetMaxY(display) - std::min(120., display.size.height / 2)
   };
-  if (CGRectContainsPoint(dock, {display.origin.x + local.x, display.origin.y + local.y}))
+  if (CGRectContainsPoint(dock, target))
     return {};
-  return local;
+  return target;
 }
 
 enum class Action
@@ -188,7 +190,7 @@ private:
 class RemoteInput
 {
 public:
-  static void parkCursor();
+  static std::optional<CGPoint> cursorParkingTarget();
   static void start();
   static void stop();
   static bool suppressScroll();

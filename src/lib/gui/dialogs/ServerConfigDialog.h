@@ -16,6 +16,7 @@
 
 class SettingsDialogButtonBox;
 class QItemSelection;
+class DisplayArrangement;
 
 namespace Ui {
 class ServerConfigDialog;
@@ -28,6 +29,7 @@ class ServerConfigDialog : public QDialog
 public:
   ServerConfigDialog(QWidget *parent, ServerConfig &config);
   ~ServerConfigDialog() override;
+  bool displayOnlyChange() const { return m_displayOnlyChange; }
   bool addClient(const QString &clientName);
   void message(const QString &message)
   {
@@ -119,5 +121,9 @@ private:
   QString m_originalServerConfigUsesExternalFile;
   ServerConfig m_serverConfig;
   ComputerSetupModel m_computerSetupModel;
+  bool m_displayOnlyChange = false;
+#ifdef Q_OS_MACOS
+  DisplayArrangement *m_displays = nullptr;
+#endif
   SettingsDialogButtonBox *m_buttonBox = nullptr;
 };

@@ -13,6 +13,21 @@
 
 namespace deskflow::mac {
 
+struct CursorHideRetry
+{
+  bool primary;
+
+  constexpr double delaySeconds() const
+  {
+    return primary ? 0.12 : 0.020;
+  }
+
+  constexpr bool shouldHide(bool onComputer, unsigned hideCount) const
+  {
+    return !onComputer && hideCount < 2;
+  }
+};
+
 class CursorMotion
 {
 public:

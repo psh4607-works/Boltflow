@@ -13,6 +13,26 @@ class OSXInputTests : public QObject
 {
   Q_OBJECT
 private Q_SLOTS:
+  void cursorRetryAfterClientLeave()
+  {
+    const CursorHideRetry client{false};
+    QVERIFY(client.delaySeconds() > 0 && client.delaySeconds() <= 0.025);
+    // On an external display the cursor can linger even when Quartz reports hidden.
+    QVERIFY(client.shouldHide(false, 1));
+    QVERIFY(client.shouldHide(false, 0));
+    QVERIFY(!client.shouldHide(true, 1));
+    QVERIFY(!client.shouldHide(false, 2));
+  }
+
+  void preserveServerCursorRefresh()
+  {
+    const CursorHideRetry server{true};
+    QCOMPARE(server.delaySeconds(), 0.12);
+    QVERIFY(server.shouldHide(false, 1));
+    QVERIFY(!server.shouldHide(true, 1));
+    QVERIFY(!server.shouldHide(false, 2));
+  }
+
   void reportLocalMotionOncePerRemoteVisit()
   {
     CursorMotion motion;
@@ -106,6 +126,18 @@ private Q_SLOTS:
     QVERIFY(lines.indexOf("local-pointer-moved") > lines.indexOf("second-visit"));
   }
 
+  void dockExitUsesDesktopCoordinates()
+  {
+    const CGRect screen = CGRectMake(-300, -900, 1440, 900);
+    const CGRect dock = CGRectMake(0, -80, 700, 80);
+    auto target = parkingPoint(screen, dock, {10, -15});
+    QVERIFY(target);
+    QVERIFY(CGRectContainsPoint(screen, *target));
+    QVERIFY(!CGRectContainsPoint(dock, *target));
+    QCOMPARE(target->x, 1139.);
+    QCOMPARE(target->y, -120.);
+  }
+
   void dockOnExternalScreen()
   {
     const CGRect screen = CGRectMake(-300, -900, 1440, 900);
@@ -115,14 +147,14 @@ private Q_SLOTS:
     QVERIFY(!parkingPoint(screen, screen, {10, -15}));
     const auto point = parkingPoint(screen, bottom, {10, -15});
     QVERIFY(point);
-    QCOMPARE(point->x, 1439.);
-    QCOMPARE(point->y, 780.);
+    QCOMPARE(point->x, 1139.);
+    QCOMPARE(point->y, -120.);
     const auto right = parkingPoint(screen, CGRectMake(1040, -800, 100, 700), {1100, -500});
     QVERIFY(right);
-    QCOMPARE(right->x, 0.);
+    QCOMPARE(right->x, -300.);
     const auto left = parkingPoint(screen, CGRectMake(-300, -800, 100, 700), {-280, -500});
     QVERIFY(left);
-    QCOMPARE(left->x, 1439.);
+    QCOMPARE(left->x, 1139.);
   }
 
   void continuousHorizontalSwipe()

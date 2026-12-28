@@ -39,6 +39,19 @@ inline QString iconMode()
   return isDarkMode() ? QStringLiteral("dark") : QStringLiteral("light");
 }
 
+// The SVG names in deskflow.qrc stay the same when a build changes its bundle ID.
+inline QString appIconName(bool symbolic)
+{
+  return symbolic ? QStringLiteral("org.deskflow.deskflow-symbolic") : QStringLiteral("org.deskflow.deskflow");
+}
+
+inline QIcon appIcon(bool symbolic = false)
+{
+  const auto name = appIconName(symbolic);
+  const auto path = QStringLiteral(":/icons/%1-%2/apps/64/%3.svg").arg(kAppId, iconMode(), name);
+  return QIcon::fromTheme(name, QIcon(path));
+}
+
 inline void updateIconTheme()
 {
   // Sets the fallback icon path and fallback theme

@@ -9,28 +9,27 @@
 
 namespace deskflow::mac {
 
-void RemoteInput::parkCursor()
+std::optional<CGPoint> RemoteInput::cursorParkingTarget()
 {
   if ([NSEvent pressedMouseButtons])
-    return;
+    return {};
 
   const auto readDock = reinterpret_cast<void (*)(CGRect *)>(dlsym(RTLD_DEFAULT, "CoreDockGetRect"));
   if (!readDock)
-    return;
+    return {};
 
   CGRect dock = CGRectNull;
   readDock(&dock);
   auto event = CGEventCreate(nullptr);
   if (!event)
-    return;
+    return {};
   const auto pointer = CGEventGetLocation(event);
   CFRelease(event);
   CGDirectDisplayID display;
   uint32_t count = 0;
   if (CGGetDisplaysWithPoint(pointer, 1, &display, &count) != kCGErrorSuccess || !count)
-    return;
-  if (auto point = parkingPoint(CGDisplayBounds(display), dock, pointer))
-    CGDisplayMoveCursorToPoint(display, *point);
+    return {};
+  return parkingPoint(CGDisplayBounds(display), dock, pointer);
 }
 
 namespace {

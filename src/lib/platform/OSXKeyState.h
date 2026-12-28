@@ -12,7 +12,9 @@
 
 #include <Carbon/Carbon.h>
 
+#include <functional>
 #include <map>
+#include <optional>
 #include <vector>
 
 class IOSXKeyResource;
@@ -78,6 +80,10 @@ public:
   //@}
 
   // IKeyState overrides
+  void fakeKeyDown(KeyID id, KeyModifierMask mask, KeyButton button, const std::string &lang) override;
+  bool fakeKeyUp(KeyButton button) override;
+  void fakeAllKeysUp() override;
+  void setInputSourceToggle(std::function<bool()> toggle);
   bool fakeCtrlAltDel() override;
   bool fakeMediaKey(KeyID id) override;
   KeyModifierMask pollActiveModifiers() const override;
@@ -150,13 +156,16 @@ private:
     KeyButtonOffset = 1
   };
 
-  using GroupMap = std::map<CFDataRef, int32_t>;
+  using GroupMap = std::map<std::string, int32_t>;
   using VirtualKeyMap = std::map<uint32_t, KeyID>;
 
   VirtualKeyMap m_virtualKeyMap;
   mutable uint32_t m_deadKeyState;
   AutoCFArray m_groups{nullptr, CFRelease};
   GroupMap m_groupMap;
+  std::function<bool()> m_toggleInputSource;
+  std::optional<KeyButton> m_toggleButton;
+  bool m_localInputSource = false;
   bool m_shiftPressed;
   bool m_controlPressed;
   bool m_altPressed;

@@ -7,6 +7,29 @@
  */
 
 #include "CoreArgParser.h"
+#ifdef DESKFLOW_WINDOW_SHARING
+#include "common/WindowSharing.h"
+#include "io/StreamFilter.h"
+#include "net/SecureSocket.h"
+
+extern "C" void deskflowWindowStart(uintptr_t, const char *, const char *, const char *, int);
+extern "C" void deskflowWindowStop(uintptr_t);
+extern "C" int32_t deskflowDisplayMove(uintptr_t, int32_t, int32_t, int32_t, int32_t *, int32_t *, int32_t *, int32_t *);
+
+static void attachWindowChannel(deskflow::IStream *stream, deskflow::WindowEdge edge)
+{
+  auto *filter = dynamic_cast<StreamFilter *>(stream);
+  auto *socket = filter ? dynamic_cast<SecureSocket *>(filter->getStream()) : nullptr;
+  QString local, peer;
+  QByteArray key;
+  if (!socket || !socket->windowChannel(local, peer, key))
+    return;
+  deskflowWindowStart(
+      reinterpret_cast<uintptr_t>(stream), qPrintable(local), qPrintable(peer), key.constData(), static_cast<int>(edge)
+  );
+  key.fill(0);
+}
+#endif
 
 #include "arch/Arch.h"
 #include "base/EventQueue.h"
@@ -142,6 +165,13 @@ int main(int argc, char **argv)
         arch.setDirectInterface(index, ipv6 ? local.toStdString() : std::string());
     }
     Settings::useThunderboltEndpoint(parser.serverMode(), address.toString(), port);
+#ifdef DESKFLOW_WINDOW_SHARING
+    deskflow::startWindowSharing = attachWindowChannel;
+    deskflow::displayMove = deskflowDisplayMove;
+    deskflow::stopWindowSharing = [](deskflow::IStream *stream) {
+      deskflowWindowStop(reinterpret_cast<uintptr_t>(stream));
+    };
+#endif
     qunsetenv("DESKFLOW_TB_ADDRESS");
     qunsetenv("DESKFLOW_TB_PORT");
   }

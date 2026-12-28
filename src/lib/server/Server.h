@@ -333,6 +333,10 @@ private:
   void onKeyRepeat(KeyID, KeyModifierMask, int32_t, KeyButton, const std::string &);
   void onMouseDown(ButtonID);
   void onMouseUp(ButtonID);
+#ifdef Q_OS_MACOS
+  // -1: no display map, 0: stayed on this computer, 1: switched.
+  int routeDisplayMotion(int32_t oldX, int32_t oldY);
+#endif
   bool onMouseMovePrimary(int32_t x, int32_t y);
   void onMouseMoveSecondary(int32_t dx, int32_t dy);
   void onMouseWheel(int32_t xDelta, int32_t yDelta);
