@@ -191,34 +191,3 @@ enum FinderDestination {
     panel.orderOut(nil)
   }
 }
-
-@MainActor final class DragBadge {
-  private var monitor: Any?
-  private let panel = NSPanel(
-    contentRect: NSRect(x: 0, y: 0, width: 122, height: 30),
-    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-  func show(_ count: Int) {
-    hide()
-    monitor = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged]) {
-      [weak self] _ in self?.move()
-    }
-    panel.ignoresMouseEvents = true
-    panel.level = .statusBar
-    panel.hidesOnDeactivate = false
-    panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
-    let label = NSTextField(labelWithString: "＋ \(count)")
-    label.alignment = .center
-    panel.contentView = label
-    move()
-    panel.orderFrontRegardless()
-  }
-  func move() {
-    let point = NSEvent.mouseLocation
-    panel.setFrameOrigin(NSPoint(x: point.x + 16, y: point.y - 39))
-  }
-  func hide() {
-    if let monitor { NSEvent.removeMonitor(monitor) }
-    monitor = nil
-    panel.orderOut(nil)
-  }
-}

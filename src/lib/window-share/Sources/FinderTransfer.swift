@@ -1,30 +1,78 @@
 // SPDX-License-Identifier: MIT
 import AppKit
 
+struct FinderDrag {
+  let id: UUID
+  let number: Int64
+  let clicks: Int64
+  private(set) var cancelled = false
+  private(set) var released = false
+  private static let cancelTag: Int64 = 0x4446_4644
+
+  static func isCleanup(_ event: CGEvent) -> Bool {
+    event.getIntegerValueField(.eventSourceUserData) == cancelTag
+  }
+
+  mutating func cancel(_ offer: UUID) -> [CGEvent] {
+    guard offer == id, !cancelled,
+      let down = CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: true),
+      let up = CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: false)
+    else { return [] }
+    for event in [down, up] {
+      event.flags = []
+      event.setIntegerValueField(.eventSourceUserData, value: Self.cancelTag)
+    }
+    cancelled = true
+    return [down, up]
+  }
+
+  mutating func end(_ offer: UUID, at point: CGPoint) -> [CGEvent] {
+    guard offer == id, !released else { return [] }
+    let escape = cancel(offer)
+    guard cancelled,
+      let up = CGEvent(
+        mouseEventSource: nil, mouseType: .leftMouseUp, mouseCursorPosition: point,
+        mouseButton: .left)
+    else { return escape }
+    up.flags = []
+    up.setIntegerValueField(.mouseEventNumber, value: number)
+    up.setIntegerValueField(.mouseEventClickState, value: clicks)
+    up.setIntegerValueField(.eventSourceUserData, value: Self.cancelTag)
+    released = true
+    return escape + [up]
+  }
+}
+
 // Only the server decides that a physical seam was crossed. Its input thread
 // must not wait for AppKit, the pasteboard, the network or disk I/O.
 final class FileDragGate {
   static let shared = FileDragGate()
   private let lock = NSLock()
-  private var current: (id: UUID, server: Bool, crossed: Bool)?
-  func arm(_ id: UUID, server: Bool) { lock.withLock { current = (id, server, false) } }
+  private enum Phase { case armed, crossed, released }
+  private var current: (id: UUID, server: Bool, phase: Phase)?
+  func arm(_ id: UUID, server: Bool) { lock.withLock { current = (id, server, .armed) } }
   func clear(_ id: UUID? = nil) {
     lock.withLock { if id == nil || current?.id == id { current = nil } }
   }
   func ready(fromServer: Bool) -> Bool {
-    lock.withLock { current?.server == fromServer && current?.crossed == false }
+    lock.withLock { current?.server == fromServer && current?.phase == .armed }
   }
   func cross(fromServer: Bool) -> UUID? {
     lock.withLock {
-      guard let drag = current, drag.server == fromServer, !drag.crossed else { return nil }
-      current?.crossed = true
+      guard let drag = current, drag.server == fromServer, drag.phase == .armed else { return nil }
+      current?.phase = .crossed
       return drag.id
     }
   }
+  func hasCrossed(_ id: UUID) -> Bool {
+    lock.withLock { current?.id == id && current?.phase != .armed }
+  }
   func release(onServer: Bool) -> UUID? {
     lock.withLock {
-      defer { current = nil }
-      guard let drag = current, drag.server != onServer, drag.crossed else { return nil }
+      if current?.phase == .armed { current = nil }
+      guard let drag = current, drag.phase == .crossed, drag.server != onServer else { return nil }
+      // Preserve the identity until the main queue drains the drop or disconnect.
+      current?.phase = .released
       return drag.id
     }
   }
@@ -44,9 +92,15 @@ public func deskflowFileDrag(_ event: Int32, _ primary: Int32, _ x: Int32, _ y: 
     DispatchQueue.main.async {
       FinderTransfer.shared.released(id, point: CGPoint(x: Int(x), y: Int(y)))
     }
-  default:
-    gate.clear()
+  case 4:  // DragClientLeaving: input and file messages can arrive in either order.
+    guard let id = gate.cross(fromServer: false) else { return 0 }
+    DispatchQueue.main.async { FinderTransfer.shared.cancelNativeDrag(id) }
+  case 5:  // DragClientReturning: recover even if the file channel's drop is delayed.
+    guard let id = gate.release(onServer: true) else { return 0 }
+    DispatchQueue.main.async { FinderTransfer.shared.endNativeDrag(id) }
+  case 3:
     DispatchQueue.main.async { FinderTransfer.shared.cancelDrag() }
+  default: return 0
   }
   return 1
 }
@@ -77,7 +131,8 @@ private struct RemoteOffer {
   private var incoming: RemoteOffer?
   private var crossing: UUID?
   private var dropped: SourceOffer?
-  private var dragChange: Int?
+  private var press: (change: Int, number: Int64, clicks: Int64)?
+  private var nativeDrag: FinderDrag?
   private var copyTask: Task<Void, Never>?
   private var transfer: UUID?
   private var upload: UUID?
@@ -160,13 +215,14 @@ private struct RemoteOffer {
   }
 
   private func observe(_ type: CGEventType, _ event: CGEvent) -> Bool {
+    if FinderDrag.isCleanup(event) { return false }
     switch type {
     case .tapDisabledByTimeout, .tapDisabledByUserInput:
       if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
     case .keyDown:
       let key = event.getIntegerValueField(.keyboardEventKeycode)
       if key == 53 {
-        if event.getIntegerValueField(.eventSourceUserData) != Self.cancelTag { cancelDrag() }
+        cancelDrag()
         return false
       }
       guard key == 8 || key == 9,
@@ -192,21 +248,31 @@ private struct RemoteOffer {
         return true
       }
     case .leftMouseDown:
-      if sends && peerAcceptsFiles { dragChange = dragBoard.changeCount }
+      // A new press supersedes stale callbacks. Never release it on an old drop.
+      nativeDrag = nil
+      if drag != nil { cancelDrag() }
+      if sends && peerAcceptsFiles {
+        press = (
+          dragBoard.changeCount, event.getIntegerValueField(.mouseEventNumber),
+          event.getIntegerValueField(.mouseEventClickState)
+        )
+      }
     case .leftMouseDragged:
       if crossing != nil { return false }
-      if let old = dragChange, drag == nil, dragBoard.changeCount != old, FinderDestination.active {
+      if let press, drag == nil, dragBoard.changeCount != press.change, FinderDestination.active {
         let urls = Self.files(dragBoard)
         guard !urls.isEmpty else { return false }
         let offer = SourceOffer(urls: urls, change: dragBoard.changeCount)
-        dragChange = nil
+        self.press = nil
         drag = offer
-        if server { FileDragGate.shared.arm(offer.id, server: true) }
+        nativeDrag = FinderDrag(id: offer.id, number: press.number, clicks: press.clicks)
+        FileDragGate.shared.arm(offer.id, server: server)
         channel?.publish(.offer(offer.id, urls.count, true))
         expireDrag(offer.id)
       }
     case .leftMouseUp:
-      dragChange = nil
+      press = nil
+      nativeDrag = nil
       if crossing == nil, let drag {
         channel?.publish(.withdraw(drag.id))
         clearDrag()
@@ -266,8 +332,13 @@ private struct RemoteOffer {
     case .withdraw(let id):
       if pending?.id == id { pending = nil }
       if incoming?.id == id || crossing == id || drag?.id == id { clearDrag() }
-    case .cross(let id):
-      if !server { crossed(id) }
+    case .cross(let id, let preview):
+      if !server {
+        crossed(id, preview: preview)
+      } else if crossing == id, let incoming, incoming.id == id, let preview {
+        // A client-originated drag replies with its names after the server detects the crossing.
+        badge.update(count: incoming.count, items: preview)
+      }
     case .drop(let id, let point):
       if !server { released(id, point: point) }
     case .request(let id, let request):
@@ -300,22 +371,40 @@ private struct RemoteOffer {
     DispatchQueue.main.asyncAfter(deadline: .now() + 90, execute: timer)
   }
 
-  func crossed(_ id: UUID) {
+  func crossed(_ id: UUID, preview: [DragItem]? = nil) {
     guard incoming?.id == id || drag?.id == id else { return }
     crossing = id
-    if server { channel?.publish(.cross(id)) }
     if let incoming, incoming.id == id {
-      badge.show(incoming.count)
-    } else if FinderDestination.active {
-      // End Finder's local move operation without releasing the physical mouse.
-      for down in [true, false] {
-        let escape = CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: down)
-        escape?.setIntegerValueField(.eventSourceUserData, value: Self.cancelTag)
-        escape?.post(tap: .cgSessionEventTap)
-      }
+      if server { channel?.publish(.cross(id)) }
+      badge.show(count: incoming.count, items: preview ?? [])
+    } else if let drag, drag.id == id {
+      channel?.publish(.cross(id, preview: DragItem.preview(drag.urls)))
+      cancelNativeDrag(id)
     }
   }
-  private static let cancelTag: Int64 = 0x4446_4644
+
+  func cancelNativeDrag(_ id: UUID) {
+    postToFinder(nativeDrag?.cancel(id) ?? [])
+  }
+
+  func endNativeDrag(_ id: UUID) {
+    guard nativeDrag?.id == id, let location = CGEvent(source: nil)?.location else { return }
+    postToFinder(nativeDrag?.end(id, at: location) ?? [])
+  }
+
+  private func postToFinder(_ events: [CGEvent]) {
+    guard !events.isEmpty,
+      let finder = NSRunningApplication.runningApplications(
+        withBundleIdentifier: FinderDestination.finder
+      ).first
+    else { return }
+    // Match the client's injected HID press. On the server bypass the forwarding tap.
+    let active = finder.isActive
+    let tap: CGEventTapLocation = server ? .cgSessionEventTap : .cghidEventTap
+    for event in events {
+      if active { event.post(tap: tap) } else { event.postToPid(finder.processIdentifier) }
+    }
+  }
 
   func released(_ id: UUID, point: CGPoint) {
     guard crossing == id else { return }
@@ -335,9 +424,13 @@ private struct RemoteOffer {
     clearDrag()
   }
   private func clearDrag() {
+    if let id = nativeDrag?.id, crossing == id || FileDragGate.shared.hasCrossed(id) {
+      endNativeDrag(id)
+    }
+    nativeDrag = nil
     dropTimer?.cancel()
     FileDragGate.shared.clear()
-    dragChange = nil
+    press = nil
     drag = nil
     incoming = nil
     crossing = nil

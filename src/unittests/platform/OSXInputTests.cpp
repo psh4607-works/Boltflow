@@ -13,6 +13,24 @@ class OSXInputTests : public QObject
 {
   Q_OBJECT
 private Q_SLOTS:
+  void releaseAfterFileDragUnlocksServer()
+  {
+    // Leaving the server refreshes the cached buttons while the drag is still held.
+    constexpr bool primary = true;
+    constexpr bool cachedLeft = true;
+    QCOMPARE(buttonsForScreenSwitch(primary, cachedLeft, 1), 1u);
+    QCOMPARE(buttonsForScreenSwitch(primary, cachedLeft, 0), 0u);
+    QCOMPARE(buttonsForScreenSwitch(primary, cachedLeft, 2), 2u);
+  }
+
+  void preserveHeldButtonsDuringOrdinaryDrags()
+  {
+    for (uint32_t buttons : {1u, 2u, 4u, 8u, 16u, 3u})
+      QCOMPARE(buttonsForScreenSwitch(true, false, buttons), buttons);
+    QCOMPARE(buttonsForScreenSwitch(false, true, 0), 1u);
+    QCOMPARE(buttonsForScreenSwitch(false, false, 0), 0u);
+  }
+
   void utmReceivesVerticalWheelWhileShiftIsHeld()
   {
     constexpr CGEventFlags shift = kCGEventFlagMaskShift;

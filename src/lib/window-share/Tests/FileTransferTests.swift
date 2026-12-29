@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import AppKit
 import XCTest
 
 @testable import DeskflowWindows
@@ -128,6 +129,95 @@ extension FileTransferTests {
 }
 
 extension FileTransferTests {
+  func testFinderDragReleasesOriginalPressOnceAfterEscape() throws {
+    let id = UUID()
+    var source = FinderDrag(id: id, number: 156, clicks: 1)
+    let edge = CGPoint(x: -12, y: 736)
+    XCTAssertTrue(source.end(UUID(), at: edge).isEmpty)
+    let events = source.end(id, at: edge)
+    XCTAssertEqual(events.map(\.type), [.keyDown, .keyUp, .leftMouseUp])
+    for key in events.prefix(2) {
+      XCTAssertEqual(key.getIntegerValueField(.keyboardEventKeycode), 53)
+      XCTAssertTrue(key.flags.isEmpty)
+    }
+    let up = try XCTUnwrap(events.last)
+    XCTAssertEqual(up.getIntegerValueField(.mouseEventNumber), 156)
+    XCTAssertEqual(up.getIntegerValueField(.mouseEventClickState), 1)
+    XCTAssertEqual(up.location, edge)
+    XCTAssertTrue(events.allSatisfy(FinderDrag.isCleanup))
+    XCTAssertTrue(source.end(id, at: edge).isEmpty)
+  }
+
+  func testReturnBeforeDropStillAllowsDisconnectCleanup() {
+    let gate = FileDragGate()
+    let id = UUID()
+    gate.arm(id, server: false)
+    XCTAssertEqual(gate.cross(fromServer: false), id)
+    // A disconnect can run on main before the queued return callback gets there.
+    XCTAssertEqual(gate.release(onServer: true), id)
+    XCTAssertTrue(gate.hasCrossed(id))
+    gate.clear(id)
+    XCTAssertFalse(gate.hasCrossed(id))
+  }
+
+  func testInputAndFileChannelsCannotReleaseTheSameDragTwice() {
+    let id = UUID()
+    var source = FinderDrag(id: id, number: 103, clicks: 1)
+    XCTAssertEqual(source.cancel(id).map(\.type), [.keyDown, .keyUp])
+    XCTAssertTrue(source.cancel(id).isEmpty)
+    XCTAssertEqual(source.end(id, at: .zero).map(\.type), [.leftMouseUp])
+    XCTAssertTrue(source.end(id, at: .zero).isEmpty)
+    var next = FinderDrag(id: UUID(), number: 104, clicks: 1)
+    XCTAssertTrue(next.end(id, at: .zero).isEmpty)
+    XCTAssertFalse(next.cancelled)
+    XCTAssertFalse(next.released)
+  }
+
+  func testDragPreviewOnlySharesFourLeafNames() throws {
+    let parent = root.appendingPathComponent("private", isDirectory: true)
+    let folder = parent.appendingPathComponent("사진", isDirectory: true)
+    let files = (1...6).map { parent.appendingPathComponent("시안\n\($0).pdf", isDirectory: false) }
+    let items = DragItem.preview([folder] + files)
+    XCTAssertEqual(items.count, 4)
+    XCTAssertEqual(items.first, DragItem(name: "사진", folder: true))
+    XCTAssertEqual(items.last?.title, "시안 3.pdf")
+    let data = try JSONEncoder().encode(FileSignal.cross(UUID(), preview: items))
+    XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("private"))
+  }
+
+  func testCopyBadgeStaysOnDestinationDisplay() {
+    let size = CGSize(width: 384, height: 104)
+    for screen in [
+      CGRect(x: -1800, y: 0, width: 1800, height: 1169),
+      CGRect(x: 0, y: 0, width: 2560, height: 1440),
+    ] {
+      for x in [screen.minX, screen.midX, screen.maxX - 1] {
+        for y in [screen.minY, screen.midY, screen.maxY - 1] {
+          let point = CGPoint(x: x, y: y)
+          let origin = DragBadge.origin(for: size, pointer: point, screen: screen)
+          let badge = CGRect(origin: origin, size: size)
+          XCTAssertTrue(screen.contains(badge))
+          XCTAssertFalse(badge.contains(point))
+        }
+      }
+    }
+  }
+
+  func testCrossingKeepsPreviewAndAcceptsCountOnlyPeers() throws {
+    enum LegacySignal: Codable { case cross(UUID) }
+    let id = UUID()
+    let data = Data(
+      #"{"cross":{"_0":"\#(id)","preview":[{"name":"시안.fig","folder":false}]}}"#.utf8)
+    let cross = try JSONDecoder().decode(FileSignal.self, from: data)
+    let encoded = try JSONEncoder().encode(cross)
+    XCTAssertNoThrow(try JSONDecoder().decode(LegacySignal.self, from: encoded))
+    XCTAssertEqual(
+      try JSONSerialization.jsonObject(with: encoded) as? NSDictionary,
+      try JSONSerialization.jsonObject(with: data) as? NSDictionary)
+    let legacy = Data(#"{"cross":{"_0":"\#(id)"}}"#.utf8)
+    XCTAssertNoThrow(try JSONDecoder().decode(FileSignal.self, from: legacy))
+  }
+
   func testSeamNeedsFileAndOppositeRelease() {
     let gate = FileDragGate()
     let id = UUID()

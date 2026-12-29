@@ -5,7 +5,7 @@ enum FileSignal: Codable {
   case acceptsFiles(Bool)
   case offer(UUID, Int, Bool)
   case withdraw(UUID)
-  case cross(UUID)
+  case cross(UUID, preview: [DragItem]? = nil)
   case drop(UUID, CGPoint)
   case request(UUID, UUID)
 }

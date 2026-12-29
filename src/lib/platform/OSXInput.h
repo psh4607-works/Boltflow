@@ -13,6 +13,15 @@
 
 namespace deskflow::mac {
 
+inline uint32_t buttonsForScreenSwitch(bool primary, bool cachedLeft, uint32_t liveButtons)
+{
+  // A file drag can leave the primary with the left button down. Its snapshot
+  // is not updated on remote release. Only the secondary tracks injected holds.
+  if (primary)
+    return liveButtons;
+  return liveButtons | (cachedLeft ? 1u : 0u);
+}
+
 inline CGEventFlags wheelEventFlags(ScrollDelta delta, CGEventFlags flags, bool (*isUtmFrontmost)())
 {
   // AppKit turns Shift + vertical line scrolling into deltaX. UTM only forwards

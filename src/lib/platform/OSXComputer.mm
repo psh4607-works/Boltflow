@@ -19,6 +19,7 @@
 #include "client/Client.h"
 #include "common/ExitCodes.h"
 #include "common/Settings.h"
+#include "common/WindowSharing.h"
 #include "deskflow/ClientApp.h"
 #include "deskflow/Clipboard.h"
 #include "deskflow/DisplayInvalidException.h"
@@ -316,12 +317,10 @@ int32_t OSXComputer::getJumpZoneSize() const
 
 bool OSXComputer::isAnyMouseButtonDown(uint32_t &buttonID) const
 {
-  if (m_buttonState.test(0)) {
+  const auto buttons = deskflow::mac::buttonsForScreenSwitch(m_isPrimary, m_buttonState.test(0), GetCurrentButtonState());
+  if (buttons & 1u)
     buttonID = kButtonLeft;
-    return true;
-  }
-
-  return (GetCurrentButtonState() != 0);
+  return buttons != 0;
 }
 
 void OSXComputer::getCursorCenter(int32_t &x, int32_t &y) const
@@ -597,6 +596,13 @@ void OSXComputer::fakeMouseButton(ButtonID id, bool press)
 
 void OSXComputer::fakeMouseMove(int32_t x, int32_t y)
 {
+  // Client::enter positions the cursor before enter() resets the injected buttons.
+  // Never turn that first move into a continuation of the previous Finder drag.
+  if (!m_isPrimary && !m_isOnComputer) {
+    if (deskflow::fileDrag)
+      deskflow::fileDrag(deskflow::DragClientReturning, 0, 0, 0);
+    m_buttonState.reset();
+  }
   // synthesize event
   CGPoint pos;
   pos.x = x;
@@ -897,6 +903,8 @@ bool OSXComputer::canLeave()
 void OSXComputer::leave()
 {
   m_cursorDiagnostics.record("leave");
+  if (!m_isPrimary && m_isOnComputer && m_buttonState.test(0) && deskflow::fileDrag)
+    deskflow::fileDrag(deskflow::DragClientLeaving, 0, 0, 0);
   if (!m_isPrimary && m_isOnComputer && m_buttonState.getFirstButtonDown() == -1 &&
       Settings::value(Settings::Mac::AvoidDock).toBool()) {
     if (const auto target = deskflow::mac::RemoteInput::cursorParkingTarget()) {

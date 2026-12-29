@@ -37,6 +37,7 @@ Install matching builds on both Macs and enable clipboard sharing for the desire
 
 - In Finder, select files or folders and press ⌘C. Focus the destination folder in Finder on the other Mac and press ⌘V. The copy offer contains an identifier and item count. File contents are read on request. A new clipboard selection or a disconnect invalidates the offer.
 - With the server's pointing device, drag a Finder selection across a connected display edge in either direction. Release over a Finder folder, window or desktop to copy. Press Escape before dropping to cancel. The originals stay in place. Dropping into another app is unsupported.
+- After crossing the edge, a green plus shows the copy operation and the total for multiple items. The destination receives up to four names and folder indicators for the preview. Parent paths stay on the source Mac.
 - If Finder cannot identify the destination, Boltflow asks you to choose a folder. Enabling Finder's path bar with ⌥⌘P helps identify empty folders.
 - Cancel an active transfer using the progress panel. Boltflow stages files in the destination and removes incomplete data on cancellation or disconnect. It adds a number to conflicting names. Each direction supports one active transfer.
 
