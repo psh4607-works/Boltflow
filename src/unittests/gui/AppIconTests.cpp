@@ -30,6 +30,13 @@ private Q_SLOTS:
     const auto icon = deskflow::gui::appIcon(symbolic);
     const auto image = icon.pixmap(22, 22).toImage();
     QVERIFY(!image.isNull());
+    if (QString::fromLatin1(kAppName) == QStringLiteral("Boltflow")) {
+      const QIcon expected(
+          symbolic ? QStringLiteral(":/boltflow/BoltflowMenu.svg") : QStringLiteral(":/boltflow/Boltflow.png")
+      );
+      QCOMPARE(image, expected.pixmap(22, 22).toImage());
+      QVERIFY(image.pixelColor(0, 0).alpha() == 0);
+    }
     for (int y = 0; y < image.height(); ++y) {
       for (int x = 0; x < image.width(); ++x) {
         if (image.pixelColor(x, y).alpha() > 0)

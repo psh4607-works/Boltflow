@@ -7,6 +7,7 @@
 #pragma once
 
 #include <QDir>
+#include <QFile>
 #include <QFileInfoList>
 #include <QFontDatabase>
 #include <QIcon>
@@ -47,6 +48,10 @@ inline QString appIconName(bool symbolic)
 
 inline QIcon appIcon(bool symbolic = false)
 {
+  if (QFile::exists(QStringLiteral(":/boltflow/Boltflow.png"))) {
+    return QIcon(symbolic ? QStringLiteral(":/boltflow/BoltflowMenu.svg") : QStringLiteral(":/boltflow/Boltflow.png"));
+  }
+
   const auto name = appIconName(symbolic);
   const auto path = QStringLiteral(":/icons/%1-%2/apps/64/%3.svg").arg(kAppId, iconMode(), name);
   return QIcon::fromTheme(name, QIcon(path));

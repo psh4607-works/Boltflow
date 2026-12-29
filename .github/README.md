@@ -1,187 +1,43 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/deskflow/deskflow-artwork/blob/main/logo/deskflow-logo-dark-200px.png?raw=true">
-  <source media="(prefers-color-scheme: light)" srcset="https://github.com/deskflow/deskflow-artwork/blob/main/logo/deskflow-logo-light-200px.png?raw=true">
-  <img alt="Deskflow" src="https://github.com/user-attachments/assets/f005b958-24df-4f4a-9bfd-4f834dae59d6">
-</picture>
+# Boltflow
 
-**Deskflow** is a free and open source keyboard and mouse sharing app.
-Use the keyboard, mouse, or trackpad of one computer to control nearby computers,
-and work seamlessly between them.
-It's like a software KVM (but without the video).
-TLS encryption is enabled by default. Wayland is supported. Clipboard sharing is supported.
+**One cable. Two Macs. One workspace.** Share a keyboard and trackpad, then drag a window across the edge of one Mac to work with it on the other. The app and its documents stay on the original Mac.
 
-> [!TIP]
->
-> **Chat with us**
->
-> - Main discussion on Matrix: [`#deskflow:matrix.org`](https://matrix.to/#/#deskflow:matrix.org) ([Matrix clients](https://matrix.org/ecosystem/clients/))
-> - Discussion also happens on IRC: `#deskflow` or `#deskflow-dev` on [Libera Chat](https://libera.chat/)
-> - Start a [new discussion](https://github.com/deskflow/deskflow/discussions) on our GitHub project.
+Boltflow builds on [Deskflow](https://github.com/deskflow/deskflow) and its keyboard, mouse and clipboard sharing. The features below are specific to our macOS build, **Boltflow.app**. Official Deskflow downloads do not include these additions.
 
-## Download
+## What we added
 
-[![Downloads: Stable Release](https://img.shields.io/github/downloads/deskflow/deskflow/latest/total?style=for-the-badge&logo=github&label=Download%20Stable)](https://github.com/deskflow/deskflow/releases/latest)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[![Downloads: Continuous Build](https://img.shields.io/github/downloads/deskflow/deskflow/continuous/total?style=for-the-badge&logo=github&label=Download%20Continuous)](https://github.com/deskflow/deskflow/releases/continuous)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[![Download From Flathub](https://img.shields.io/flathub/downloads/org.deskflow.deskflow?style=for-the-badge&logo=flathub&label=Download%20from%20flathub)](https://flathub.org/apps/org.deskflow.deskflow)
+| Feature | How it works |
+| --- | --- |
+| Thunderbolt pairing | Discover a paired Mac over Thunderbolt Bridge with Bonjour. If the direct IPv6 route disappears, the connection can fall back to direct IPv4. Manual connections remain available. |
+| Per-display routing | Place each remote display independently. For example, put the other Mac’s laptop screen to your left and its external monitor above you. Move across the corresponding edge to reach either one. Layouts are saved for each display configuration. |
+| Single-window sharing | Drag a title bar across a shared edge. The other Mac shows a live, interactive view of that window. Each Mac can share one window in each direction at a time. |
+| Trackpad gestures | Swipe between Spaces on the active Mac using its gesture settings. The transition follows your fingers and can be reversed before release. |
+| Display power | Configure display wake and idle sleep behavior for the Thunderbolt connection. |
+| Input and diagnostics | Preserve Shift-scrolling in UTM on macOS and trace pointer transitions when diagnosing unexpected cursor movement. |
 
-> [!NOTE]
-> On Windows, you will need to install the
-> [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#latest-microsoft-visual-c-redistributable-version).  
-> Download latest: [`vc_redist.x64.exe`](https://aka.ms/vc14/vc_redist.x64.exe) [`vc_redist.arm64.exe`](https://aka.ms/vc14/vc_redist.arm64.exe)
+## Try window sharing
 
-> [!TIP]
-> For macOS users, the easiest way to install and stay up to date is to use [Homebrew](https://brew.sh) with our [homebrew-tap](https://github.com/deskflow/homebrew-tap).
-> macOS reports unsigned apps as damaged. This occurs because we do not use an Apple certificate for notarization. Clear the quarantine attribute to run the app: `xattr -c Deskflow.app`
+Use matching personal builds on two trusted Macs running macOS 15 or later. When configuring CMake, enable `-DMAC_PERSONAL_BUILD=ON` and set `CMAKE_OSX_DEPLOYMENT_TARGET` explicitly to 15.0 or later.
 
-To use Deskflow, download one of our [packages](https://github.com/deskflow/deskflow/releases), install `deskflow` (from your package repository), or [build it](https://github.com/deskflow/deskflow/wiki/Building) from source.
+1. Connect the Macs over Thunderbolt, select **Thunderbolt automatic** on both and confirm the trusted pairing. Manual mode uses the computer grid and does not enable window sharing.
+2. On the server, open **Server Configuration → Computers**. Arrange the displays to match your desk. Green segments mark the edges you can cross.
+3. Allow Accessibility for remote input and Screen Recording on the sending Mac. Drag a window by its title bar to a green edge, then release. The original window moves out of the way while the viewer is active.
+4. Press **⌘W** in the viewer to bring the window back, or choose **↩ 가져오기** on the source Mac. Clicking the red close button inside the shared image can close the original document.
 
-## Stats
+Sharing ends on disconnect. Reconnecting requires a new drag. Full-screen windows, separate pop-ups and apps with custom title bars may behave differently.
 
-[![GitHub commit activity](https://img.shields.io/github/commit-activity/m/deskflow/deskflow?logo=github)](https://github.com/deskflow/deskflow/commits/master/)
-[![GitHub top language](https://img.shields.io/github/languages/top/deskflow/deskflow?logo=github)](https://github.com/deskflow/deskflow/commits/master/)
-[![GitHub License](https://img.shields.io/github/license/deskflow/deskflow?logo=github)](LICENSE)
-[![REUSE status](https://api.reuse.software/badge/github.com/deskflow/deskflow)](https://api.reuse.software/info/github.com/deskflow/deskflow)
+See the [window sharing guide](../src/lib/window-share/README.md) for zoom controls, input limitations, separate control and video connections, and test instructions.
 
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=deskflow_deskflow&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=deskflow_deskflow)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=deskflow_deskflow&metric=coverage)](https://sonarcloud.io/summary/new_code?id=deskflow_deskflow)
-[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=deskflow_deskflow&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=deskflow_deskflow)
-[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=deskflow_deskflow&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=deskflow_deskflow)
+## Upgrading from DeskflowPersonal
 
-[![CI](https://github.com/deskflow/deskflow/actions/workflows/continuous-integration.yml/badge.svg)](https://github.com/deskflow/deskflow/actions/workflows/continuous-integration.yml)
-[![CodeQL Analysis](https://github.com/deskflow/deskflow/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/deskflow/deskflow/actions/workflows/codeql-analysis.yml)
-[![SonarCloud Analysis](https://github.com/deskflow/deskflow/actions/workflows/sonarcloud-analysis.yml/badge.svg)](https://github.com/deskflow/deskflow/actions/workflows/sonarcloud-analysis.yml)
+Quit DeskflowPersonal before starting Boltflow. To keep existing pairings and layouts, Boltflow uses the same settings and certificate directory (`~/Library/DeskflowPersonal`) and display profiles (`~/Library/Application Support/DeskflowPersonal/Displays`). macOS may prompt again for Accessibility and Screen Recording because the bundle ID has changed to `io.github.psh4607-works.boltflow`.
 
-## Contribute
+## Finder file transfers
 
-[![Good first issues](https://img.shields.io/github/issues/deskflow/deskflow/good%20first%20issue?label=good%20first%20issues&color=%2344cc11)](https://github.com/deskflow/deskflow/labels/good%20first%20issue)
+With clipboard sharing enabled, copy files and folders between paired Macs using ⌘C and ⌘V in Finder, or drag them across a connected display edge. Sharing a window alone leaves its files on the source Mac. See the [Finder guide](../src/lib/window-share/README.md#finder-file-transfers) for supported destinations and limits.
 
-There are many ways to contribute to the Deskflow project.
+## Credits and license
 
-We're a friendly, active, and welcoming community focused on building a great app.
+Thanks to the [Deskflow contributors](https://github.com/deskflow/deskflow/graphs/contributors) and the original [Synergy project](https://github.com/deskflow/deskflow/wiki/History).
 
-Read our [Contributing](https://github.com/deskflow/deskflow/wiki/Contributing) page to get started.
-
-For instructions on building Deskflow, use the wiki page: [Building](https://github.com/deskflow/deskflow/wiki/Building)
-
-## Operating Systems
-
-We support all major operating systems, including Windows, macOS, Linux, and Unix-like BSD-derived.
-
-Windows 10 v1809 or higher is required.
-
-macOS 13 or higher is required to use our CI builds for Apple Silicon machines. macOS 12 or higher is required for Intel macs or local builds.
-
-Linux requires libei 1.3+ and libportal 0.8+ for the server/client. Additionally, Qt 6.7+ is required for the GUI.
-Linux users with systems not meeting these requirements should use flatpak in place of a native package.
-
-We officially support FreeBSD, and would also like to support: OpenBSD, NetBSD, DragonFly, Solaris.
-
-## Repology
-
-Repology monitors a huge number of package repositories and other sources comparing package
-versions across them and gathering other information.
-
-[![Repology](https://repology.org/badge/vertical-allrepos/deskflow.svg?columns=2&exclude_unsupported)](https://repology.org/project/deskflow/versions)
-
-## Installing on macOS
-
-When you install Deskflow on macOS, you need to allow accessibility access (Privacy & Security) to both the `Deskflow` app and the `deskflow` process.
-
-If using Sequoia, you may also need to allow `Deskflow` under Local Network‍ settings (Privacy & Security).
-When prompted by the OS, go to the settings and enable the access.
-
-If you are upgrading and you already have `Deskflow` or `deskflow`
-on the allowed list you will need to manually remove them before accessibility access can be granted to the new version.
-
-macOS users who download directly from releases may need to run `xattr -c /Applications/Deskflow.app` after copying the app to the `Applications` dir.
-
-It is recommended to install Deskflow using [Homebrew](https://brew.sh) from our [homebrew-tap](https://github.com/deskflow/homebrew-tap)
-
-To add our tap, run:
-
-```
-brew tap deskflow/tap
-```
-
-Then install either:
-
-- Stable: `brew install deskflow`
-- Continuous: `brew install deskflow-dev`
-
-## Similar Projects
-
-In the open source developer community, similar projects collaborate for the improvement of all
-mouse and keyboard sharing tools. We aim for idea sharing and interoperability.
-
-- [**Lan Mouse**](https://github.com/feschber/lan-mouse) -
-  Rust implementation with the goal of having native front-ends and interoperability with
-  Deskflow/Synergy.
-- [**Synergy**](https://symless.com/synergy) -
-  Downstream commercial fork. Synergy sponsors Deskflow with financial support and contributes code ([learn more](https://github.com/deskflow/deskflow/wiki/Relationship-with-Synergy)).
-- [**Input Leap**](https://github.com/input-leap/input-leap) -
-  Inactive Deskflow/Synergy-derivative with the goal continuing Barrier development (now a dead fork).
-
-## FAQ
-
-### Is Deskflow compatible with Synergy, Input Leap, or Barrier?
-
-Yes, Deskflow has network compatibility with all forks:
-
-- Requires Deskflow >= v1.17.0.96
-- Deskflow will _just work_ with Input Leap and Barrier (server or client).
-- Connecting a Deskflow client to a Synergy 1 server will also _just work_.
-- To connect a Synergy 1 client, you need to select the Synergy protocol in the Deskflow server settings.
-
-_Note:_ Only Synergy 1 is compatible with Deskflow (Synergy 3 is not yet compatible).
-
-### Is Deskflow compatible with Lan Mouse?
-
-We would love to see compatibility with Lan Mouse. This may be quite an effort as currently the way they handle the generated input is very different.
-
-### If I want to solve issues in Deskflow do I need to contribute to a fork?
-
-We welcome PRs (pull requests) from the community. If you'd like to make a change, please feel
-free to [start a discussion](https://github.com/deskflow/deskflow/discussions) or
-[open a PR](https://github.com/deskflow/deskflow/wiki/Contributing).
-
-### Is clipboard sharing supported?
-
-Absolutely. The clipboard-sharing feature is a cornerstone feature of the product and we are
-committed to maintaining and improving that feature.
-
-### Is Wayland for Linux supported?
-
-Yes! Wayland (the Linux display server protocol aimed to become the successor of the X Window
-System) is an important platform for us.
-The [`libei`](https://gitlab.freedesktop.org/libinput/libei) and
-[`libportal`](https://github.com/flatpak/libportal) libraries enable
-Wayland support for Deskflow. We would like to give special thanks to Peter Hutterer,
-who is the author of `libei`, a major contributor to `libportal`, and the author of the Wayland
-implementation in Deskflow. Others such as Olivier Fourdan and Povilas Kanapickas helped with the
-Wayland implementation.
-
-Some features _may_ be unavailable or broken on Wayland. Please see the [known Wayland issues](https://github.com/deskflow/deskflow/discussions/7499).
-
-### Where did it all start?
-
-Deskflow was first created as Synergy in 2001 by Chris Schoeneman.
-Read about the [history of the project](https://github.com/deskflow/deskflow/wiki/History) on our
-wiki.
-
-## Meow'Dib (our mascot)
-
-![Meow'Dib](https://github.com/user-attachments/assets/726f695c-3dfb-4abd-875d-ed658f6c610f)
-
-## Deskflow Contributors
-
-[![Sponsored by Synergy](https://raw.githubusercontent.com/deskflow/deskflow-artwork/b2c72a3e60a42dee793bd47efc275b5ee0bdaa5f/misc/synergy-sponsor.svg)](https://symless.com/synergy)
-
-[Synergy](https://symless.com/synergy) sponsors the Deskflow project by contributing code and providing financial support ([learn more](https://github.com/deskflow/deskflow/wiki/Relationship-with-Synergy)).
-
-Deskflow is made by possible by these contributors.
-
- <a href = "https://github.com/deskflow/deskflow/graphs/contributors">
-   <img src = "https://contrib.rocks/image?repo=deskflow/deskflow"/>
- </a>
-
-## License
-
-This project is licensed under [GPL-2.0](LICENSE) with an [OpenSSL exception](../LICENSES/LicenseRef-OpenSSL-Exception.txt).
+This project is licensed under [GPL-2.0](../LICENSE) with an [OpenSSL exception](../LICENSES/LicenseRef-OpenSSL-Exception.txt).

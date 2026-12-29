@@ -78,7 +78,7 @@ private Q_SLOTS:
     QTranslator ko;
     if (ko.load(
             QDir::currentPath() +
-            "/build-personal/bin/DeskflowPersonal.app/Contents/Resources/translations/deskflow_ko.qm"
+            "/build-personal/bin/Boltflow.app/Contents/Resources/translations/deskflow_ko.qm"
         ))
       qApp->installTranslator(&ko);
     ServerConfig config;

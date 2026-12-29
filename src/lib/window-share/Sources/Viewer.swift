@@ -152,7 +152,7 @@ final class Viewer: NSWindow, NSWindowDelegate {
     }
     if imageLayer.contents == nil {
       returnEdge = landing?.edge.opposite ?? .off
-      title = "Deskflow • " + name
+      title = "Boltflow • " + name
       if target == nil { center() }
       if let landing, let rect = (target ?? NSScreen.main)?.visibleFrame, landing.edge != .off {
         let fraction = min(1, max(0, landing.fraction))

@@ -759,7 +759,7 @@ void MainWindow::createMenuBar()
 
   m_menuEdit->addAction(m_actionSettings);
 #ifdef Q_OS_MACOS
-  auto *mac = m_menuEdit->addMenu(QStringLiteral("macOS (restart Deskflow after changes)"));
+  auto *mac = m_menuEdit->addMenu(QStringLiteral("macOS (restart %1 after changes)").arg(kAppName));
   const auto option = [mac](const QString &name, const QString &key) {
     auto *action = mac->addAction(name);
     action->setCheckable(true);

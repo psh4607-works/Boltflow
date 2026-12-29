@@ -97,7 +97,7 @@ public func deskflowWindowStop(_ token: UInt) {
     }
     guard sharing else { return }
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    item.button?.title = "Deskflow • Stop sharing"
+    item.button?.title = "Boltflow • Stop sharing"
     item.button?.target = self
     item.button?.action = #selector(stopSharing)
     indicator = item

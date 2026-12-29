@@ -311,8 +311,8 @@ void DisplayArrangement::paintEvent(QPaintEvent *)
   painter.drawText(
       rect().adjusted(0, 0, 0, -14), Qt::AlignHCenter | Qt::AlignBottom,
       connected() ? label(
-                        "This layout applies only to Deskflow. macOS keeps its display arrangement.",
-                        "이 배치는 Deskflow에만 적용됩니다. macOS 디스플레이 배치는 유지됩니다."
+                        "This layout applies only to Boltflow. macOS keeps its display arrangement.",
+                        "이 배치는 Boltflow에만 적용됩니다. macOS 디스플레이 배치는 유지됩니다."
                     )
                   : label(
                         "Connect every screen to the layout before saving.",

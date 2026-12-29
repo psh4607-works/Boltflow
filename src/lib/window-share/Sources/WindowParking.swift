@@ -219,7 +219,7 @@ import AppKit
 
   private func showHandle(in frame: CGRect) {
     let panel = makePanel(in: frame)
-    panel.title = "Deskflow • 가져오기"
+    panel.title = "Boltflow • 가져오기"
     let button = NSButton(title: "↩ 가져오기", target: self, action: #selector(bringBack))
     button.isBordered = false
     button.toolTip = "공유를 종료하고 원래 위치로 가져오기"

@@ -21,6 +21,9 @@ if(APPLE)
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/gui"
   )
   target_sources(AppIconTests PRIVATE ../../apps/res/deskflow.qrc)
+  if(MAC_PERSONAL_BUILD)
+    target_sources(AppIconTests PRIVATE ../../apps/res/boltflow.qrc)
+  endif()
 endif()
 
 create_test(

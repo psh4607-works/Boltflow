@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/boltflow">
+        <file>Boltflow.png</file>
+        <file>BoltflowMenu.svg</file>
+    </qresource>
+</RCC>
