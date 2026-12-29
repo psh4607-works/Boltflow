@@ -36,6 +36,8 @@
 #include "platform/OSXScreenSaver.h"
 
 #include <AppKit/NSEvent.h>
+#include <AppKit/NSRunningApplication.h>
+#include <AppKit/NSWorkspace.h>
 #include <AvailabilityMacros.h>
 #include <IOKit/hidsystem/event_status_driver.h>
 #include <dispatch/dispatch.h>
@@ -640,9 +642,14 @@ void OSXComputer::fakeMouseWheel(ScrollDelta delta) const
     // is the right choice here over kCGScrollEventUnitPixel
     CGEventRef scrollEvent = CGEventCreateScrollWheelEvent(nullptr, kCGScrollEventUnitLine, 2, delta.y, delta.x);
 
-    // Fix for sticky keys
-    CGEventFlags modifiers = m_keyState->getModifierStateAsOSXFlags();
-    CGEventSetFlags(scrollEvent, modifiers);
+    const auto isUtmFrontmost = []() -> bool {
+      @autoreleasepool {
+        NSString *bundleId = NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier;
+        return [bundleId isEqualToString:@"com.utmapp.UTM"];
+      }
+    };
+    const auto flags = m_keyState->getModifierStateAsOSXFlags();
+    CGEventSetFlags(scrollEvent, deskflow::mac::wheelEventFlags(delta, flags, isUtmFrontmost));
 
     CGEventPost(kCGHIDEventTap, scrollEvent);
     CFRelease(scrollEvent);

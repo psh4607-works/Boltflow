@@ -13,6 +13,21 @@ class OSXInputTests : public QObject
 {
   Q_OBJECT
 private Q_SLOTS:
+  void utmReceivesVerticalWheelWhileShiftIsHeld()
+  {
+    constexpr CGEventFlags shift = kCGEventFlagMaskShift;
+    const auto utm = [] { return true; };
+    QCOMPARE(wheelEventFlags({0, 3}, shift, utm), CGEventFlags{0});
+    constexpr CGEventFlags caps = kCGEventFlagMaskAlphaShift;
+    QCOMPARE(wheelEventFlags({0, -3}, shift | caps, utm), caps);
+    QCOMPARE(wheelEventFlags({0, 3}, shift, [] { return false; }), shift);
+    QCOMPARE(wheelEventFlags({0, 3}, 0, utm), CGEventFlags{0});
+    QCOMPARE(wheelEventFlags({3, 0}, shift, utm), shift);
+    QCOMPARE(wheelEventFlags({3, 1}, shift, utm), shift);
+    for (const auto other : {kCGEventFlagMaskControl, kCGEventFlagMaskAlternate, kCGEventFlagMaskCommand})
+      QCOMPARE(wheelEventFlags({0, 3}, shift | other, utm), shift | other);
+  }
+
   void cursorRetryAfterClientLeave()
   {
     const CursorHideRetry client{false};

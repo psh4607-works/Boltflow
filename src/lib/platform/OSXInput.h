@@ -4,6 +4,7 @@
 
 #include "OSXSwipeSettings.h"
 #include "base/Event.h"
+#include "common/Coordinate.h"
 #include <CoreGraphics/CoreGraphics.h>
 #include <algorithm>
 #include <cmath>
@@ -11,6 +12,16 @@
 #include <utility>
 
 namespace deskflow::mac {
+
+inline CGEventFlags wheelEventFlags(ScrollDelta delta, CGEventFlags flags, bool (*isUtmFrontmost)())
+{
+  // AppKit turns Shift + vertical line scrolling into deltaX. UTM only forwards
+  // deltaY to the guest, which already receives Shift as a separate key event.
+  constexpr CGEventFlags shortcuts = kCGEventFlagMaskControl | kCGEventFlagMaskAlternate | kCGEventFlagMaskCommand;
+  if (delta.x == 0 && delta.y != 0 && (flags & kCGEventFlagMaskShift) && !(flags & shortcuts) && isUtmFrontmost())
+    return flags & ~kCGEventFlagMaskShift;
+  return flags;
+}
 
 inline std::optional<CGPoint> parkingPoint(CGRect display, CGRect dock, CGPoint pointer)
 {
