@@ -7,6 +7,8 @@
 #include "OSXAutoTypes.h"
 
 #include <dispatch/dispatch.h>
+#include <map>
+#include <optional>
 #include <pthread.h>
 #include <string>
 
@@ -18,8 +20,19 @@ public:
   struct Snapshot
   {
     std::shared_ptr<const __CFData> data;
+    std::string inputId;
     std::string layoutId;
     std::string language;
+
+    // An IME can translate keys through a layout that is not itself selectable.
+    std::optional<int32_t> activeGroup(const std::map<std::string, int32_t> &groups) const
+    {
+      if (auto input = groups.find(inputId); input != groups.end())
+        return input->second;
+      if (auto layout = groups.find(layoutId); layout != groups.end())
+        return layout->second;
+      return std::nullopt;
+    }
   };
 
   static Snapshot current()
@@ -45,10 +58,7 @@ public:
       if (!current || !sources || CFArrayGetCount(sources.get()) != 2)
         return;
 
-      const auto id = [](TISInputSourceRef source) {
-        return stringValue(static_cast<CFStringRef>(TISGetInputSourceProperty(source, kTISPropertyInputSourceID)));
-      };
-      const auto currentId = id(current.get());
+      const auto currentId = sourceId(current.get());
       constexpr auto abc = "com.apple.keylayout.ABC";
       constexpr auto korean = "com.apple.inputmethod.Korean.2SetKorean";
       if (currentId != abc && currentId != korean)
@@ -56,7 +66,7 @@ public:
       const auto desired = currentId == abc ? korean : abc;
       for (CFIndex i = 0; i < 2; ++i) {
         auto source = (TISInputSourceRef)CFArrayGetValueAtIndex(sources.get(), i);
-        if (id(source) == desired) {
+        if (sourceId(source) == desired) {
           *static_cast<bool *>(context) = select(source);
           return;
         }
@@ -102,6 +112,11 @@ public:
   }
 
 private:
+  static std::string sourceId(TISInputSourceRef source)
+  {
+    return stringValue(static_cast<CFStringRef>(TISGetInputSourceProperty(source, kTISPropertyInputSourceID)));
+  }
+
   static OSXInputSource &instance()
   {
     static OSXInputSource source;
@@ -134,6 +149,7 @@ private:
     AutoTISInputSourceRef input(TISCopyCurrentKeyboardInputSource(), CFRelease);
     Snapshot next;
     if (input) {
+      next.inputId = sourceId(input.get());
       const auto languages =
           static_cast<CFArrayRef>(TISGetInputSourceProperty(input.get(), kTISPropertyInputSourceLanguages));
       if (languages && CFArrayGetCount(languages) > 0) {
@@ -143,11 +159,9 @@ private:
     if (!layout) {
       return next;
     }
-    next.layoutId =
-        stringValue(static_cast<CFStringRef>(TISGetInputSourceProperty(layout.get(), kTISPropertyInputSourceID)));
+    next.layoutId = sourceId(layout.get());
 
-    // Keep the real group ID for language sync even if the IME needs the
-    // ASCII layout to translate its physical keys.
+    // Only key translation needs the ASCII fallback. Preserve both original IDs.
     const auto selectable =
         static_cast<CFBooleanRef>(TISGetInputSourceProperty(layout.get(), kTISPropertyInputSourceIsSelectCapable));
     if (input && !TISGetInputSourceProperty(input.get(), kTISPropertyUnicodeKeyLayoutData) &&

@@ -481,9 +481,8 @@ KeyModifierMask OSXKeyState::pollActiveModifiers() const
 
 int32_t OSXKeyState::pollActiveGroup() const
 {
-  const auto i = m_groupMap.find(OSXInputSource::current().layoutId);
-  if (i != m_groupMap.end()) {
-    return i->second;
+  if (auto group = OSXInputSource::current().activeGroup(m_groupMap)) {
+    return *group;
   }
 
   LOG_WARN("can't get the active group, use the first group instead");
@@ -702,22 +701,14 @@ void OSXKeyState::fakeKey(const Keystroke &keystroke)
 
   case Keystroke::KeyType::Group: {
     // Until focus leaves this client, honor the source the user chose here.
-    if (m_localInputSource && keystroke.m_data.m_group.m_absolute)
+    const auto &change = keystroke.m_data.m_group;
+    if (change.m_restore || (m_localInputSource && change.m_absolute))
       break;
-    int32_t group = keystroke.m_data.m_group.m_group;
-    if (!keystroke.m_data.m_group.m_restore) {
-      if (keystroke.m_data.m_group.m_absolute) {
-        LOG_VERBOSE("  group %d", group);
-        setGroup(group);
-      } else {
-        LOG_VERBOSE("  group %+d", group);
-        setGroup(getEffectiveGroup(pollActiveGroup(), group));
-      }
-
-      if (pollActiveGroup() != group) {
-        LOG_WARN("failed to set new keyboard layout");
-      }
-    }
+    const auto current = OSXInputSource::current().activeGroup(m_groupMap);
+    const auto target = change.m_absolute ? change.m_group : getEffectiveGroup(current.value_or(0), change.m_group);
+    // An IME may borrow a physical key from ABC while remaining the target.
+    if (current != target)
+      setGroup(target);
     break;
   }
   }
@@ -946,7 +937,7 @@ bool OSXKeyState::getGroups(AutoCFArray &groups) const
     kbds = AutoCFArray(TISCreateInputSourceList(dict.get(), false), CFRelease);
   }
 
-  if (CFArrayGetCount(kbds.get()) > 0) {
+  if (kbds && CFArrayGetCount(kbds.get()) > 0) {
     groups = std::move(kbds);
   } else {
     LOG_VERBOSE("can't get keyboard layouts");
@@ -958,6 +949,10 @@ bool OSXKeyState::getGroups(AutoCFArray &groups) const
 
 void OSXKeyState::setGroup(int32_t group)
 {
+  if (!m_groups || group < 0 || group >= CFArrayGetCount(m_groups.get())) {
+    LOG_WARN("invalid keyboard group %d", group);
+    return;
+  }
   TISInputSourceRef keyboardLayout = (TISInputSourceRef)CFArrayGetValueAtIndex(m_groups.get(), group);
   if (!keyboardLayout) {
     LOG_WARN("needed keyboard layout is null");
@@ -977,6 +972,9 @@ void OSXKeyState::setGroup(int32_t group)
   // event could be applied before the keyboard layout would
   // actually be changed.
   Arch::sleep(.01);
+  if (OSXInputSource::current().activeGroup(m_groupMap) != group) {
+    LOG_WARN("failed to set new keyboard layout");
+  }
 }
 
 void OSXKeyState::adjustAltGrModifier(const KeyIDs &ids, KeyModifierMask *mask, bool isCommand) const

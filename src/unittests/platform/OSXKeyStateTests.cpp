@@ -81,9 +81,45 @@ void OSXKeyStateTests::translateKeyOnEventTapThread()
   CFRelease(event);
   QVERIFY(button != 0);
   QCOMPARE(copy.language, source.language);
+  QCOMPARE(copy.inputId, source.inputId);
   QCOMPARE(copy.layoutId, source.layoutId);
   QCOMPARE(translated, button);
   QCOMPARE(actual, expected);
+}
+
+void OSXKeyStateTests::activeGroupMatchesSelectedInputSource()
+{
+  EventQueue eventQueue;
+  OSXKeyState client(&eventQueue, {"en", "ko"}, true);
+  client.updateKeyMap();
+  AutoTISInputSourceRef input(TISCopyCurrentKeyboardInputSource(), CFRelease);
+  QVERIFY(input);
+  const void *keys[] = {kTISPropertyInputSourceCategory};
+  const void *values[] = {kTISCategoryKeyboardInputSource};
+  AutoCFDictionary filter(CFDictionaryCreate(nullptr, keys, values, 1, nullptr, nullptr), CFRelease);
+  AutoCFArray sources(TISCreateInputSourceList(filter.get(), false), CFRelease);
+  QVERIFY(sources);
+  const auto range = CFRangeMake(0, CFArrayGetCount(sources.get()));
+  const auto selected = CFArrayGetFirstIndexOfValue(sources.get(), range, input.get());
+  QVERIFY(selected != kCFNotFound);
+  QCOMPARE(client.pollActiveGroup(), selected);
+}
+
+void OSXKeyStateTests::imeGroupPrefersInputSourceOverLayout()
+{
+  const std::map<std::string, int32_t> groups{
+      {"com.apple.keylayout.ABC", 0}, {"com.apple.inputmethod.Korean.2SetKorean", 1}
+  };
+  OSXInputSource::Snapshot source;
+  source.inputId = "com.apple.inputmethod.Korean.2SetKorean";
+  source.layoutId = "com.apple.keylayout.2SetHangul";
+  QCOMPARE(source.activeGroup(groups).value_or(-1), 1);
+  source.layoutId = "com.apple.keylayout.ABC";
+  QCOMPARE(source.activeGroup(groups).value_or(-1), 1);
+  source.inputId.clear();
+  QCOMPARE(source.activeGroup(groups).value_or(-1), 0);
+  source.layoutId.clear();
+  QVERIFY(!source.activeGroup(groups));
 }
 
 void OSXKeyStateTests::controlSpaceFromExternalKeyboard()

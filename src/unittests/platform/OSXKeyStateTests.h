@@ -18,6 +18,8 @@ private Q_SLOTS:
   // Test are run in order top to bottom
   void mapModifiersFromOSX_OSXMask();
   void translateKeyOnEventTapThread();
+  void activeGroupMatchesSelectedInputSource();
+  void imeGroupPrefersInputSourceOverLayout();
   void controlSpaceFromExternalKeyboard();
   void fakePollShift();
   void fakePollChar();
