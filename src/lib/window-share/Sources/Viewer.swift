@@ -38,24 +38,13 @@ final class Viewer: NSWindow, NSWindowDelegate {
     surface.layer?.addSublayer(imageLayer)
     surface.layer?.cornerRadius = 10
     surface.layer?.masksToBounds = true
-    let menu = NSMenu()
-    for (title, action, key) in [
-      ("Actual Pixels", #selector(actualSize), "1"), ("Fit Window", #selector(fit), "0"),
-      ("Stop Sharing", #selector(endViewing), "w"),
-    ] {
-      menu.addItem(withTitle: title, action: action, keyEquivalent: key).target = self
-    }
-    surface.menu = menu
-    stopButton.title = "공유 종료"
     stopButton.bezelStyle = .rounded
     stopButton.bezelColor = .systemBlue
     stopButton.target = self
     stopButton.action = #selector(endViewing)
     stopButton.isHidden = true
-    stopButton.sizeToFit()
-    stopButton.frame.origin = CGPoint(
-      x: surface.bounds.width - stopButton.frame.width - 10,
-      y: surface.bounds.height - stopButton.frame.height - 4)
+    NotificationCenter.default.addObserver(self, selector: #selector(updateLanguage), name: .boltflowLanguageChanged, object: nil)
+    updateLanguage()
     stopButton.autoresizingMask = [.minXMargin, .minYMargin]
     surface.addSubview(stopButton)
     surface.addTrackingArea(
@@ -112,6 +101,22 @@ final class Viewer: NSWindow, NSWindowDelegate {
     default: return false
     }
     return true
+  }
+
+  @objc private func updateLanguage() {
+    let menu = NSMenu()
+    for (title, action, key) in [
+      (translate("WindowShare", "Actual Pixels"), #selector(actualSize), "1"), (translate("WindowShare", "Fit Window"), #selector(fit), "0"),
+      (translate("WindowShare", "Stop Sharing"), #selector(endViewing), "w"),
+    ] {
+      menu.addItem(withTitle: title, action: action, keyEquivalent: key).target = self
+    }
+    surface.menu = menu
+    stopButton.title = translate("WindowShare", "Stop Sharing")
+    stopButton.sizeToFit()
+    stopButton.frame.origin = CGPoint(
+      x: surface.bounds.width - stopButton.frame.width - 10,
+      y: surface.bounds.height - stopButton.frame.height - 4)
   }
 
   @objc private func endViewing() { dismiss() }

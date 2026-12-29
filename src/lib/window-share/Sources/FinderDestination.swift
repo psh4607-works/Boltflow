@@ -153,8 +153,15 @@ enum FinderDestination {
     button.bezelStyle = .rounded
     button.target = self
     button.action = #selector(stop)
-    button.title = "취소"
+    NotificationCenter.default.addObserver(self, selector: #selector(updateLanguage), name: .boltflowLanguageChanged, object: nil)
+    updateLanguage()
     for view in [text, bar, button] { panel.contentView?.addSubview(view) }
+  }
+  @objc private func updateLanguage() {
+    button.title = translate("WindowShare", "Cancel")
+    button.sizeToFit()
+    button.frame.origin = NSPoint(x: 341 - button.frame.width, y: 7)
+    bar.frame.size.width = button.frame.minX - 22
   }
   @objc private func stop() { cancel() }
   func show(_ message: String, progress: Double? = nil, temporary: Bool = false) {
@@ -199,7 +206,7 @@ enum FinderDestination {
     panel.level = .statusBar
     panel.hidesOnDeactivate = false
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
-    let label = NSTextField(labelWithString: "＋ \(count)개 복사")
+    let label = NSTextField(labelWithString: "＋ \(count)")
     label.alignment = .center
     panel.contentView = label
     move()

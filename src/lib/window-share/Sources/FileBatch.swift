@@ -15,11 +15,11 @@ enum TransferFailure: LocalizedError {
   case invalid, unsupported, changed, unavailable, timeout
   var errorDescription: String? {
     switch self {
-    case .invalid: return "파일 정보나 크기가 올바르지 않습니다."
-    case .unsupported: return "일반 파일과 폴더만 복사할 수 있습니다. 링크나 특수 파일을 확인하세요."
-    case .changed: return "원본이 변경되었습니다. 다시 복사하세요."
-    case .unavailable: return "Finder에서 쓰기 가능한 폴더를 선택하세요."
-    case .timeout: return "파일 전송 시간이 초과되었습니다."
+    case .invalid: return translate("WindowShare", "Invalid file information or size.")
+    case .unsupported: return translate("WindowShare", "Only regular files and folders can be copied. Check for links or special files.")
+    case .changed: return translate("WindowShare", "The source changed. Copy it again.")
+    case .unavailable: return translate("WindowShare", "Choose a writable folder in Finder.")
+    case .timeout: return translate("WindowShare", "File transfer timed out.")
     }
   }
 }

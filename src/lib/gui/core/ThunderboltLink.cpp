@@ -72,7 +72,7 @@ public:
     if (link.m_server) {
       const auto port = Settings::value(Settings::Core::Port).toUInt();
       if (!port || port > 65535) {
-        publish({}, ThunderboltLink::tr("Invalid server port"));
+        publish({}, Status{QT_TRANSLATE_NOOP("deskflow::gui::ThunderboltLink", "Invalid server port")});
         return;
       }
       // A fresh instance name makes address changes visible even with a cached SRV record.
@@ -93,7 +93,7 @@ public:
       serverPort = quint16(port);
       operation.watch(error, failure());
     } else {
-      publish({}, ThunderboltLink::tr("Looking for a Thunderbolt server…"));
+      publish({}, Status{QT_TRANSLATE_NOOP("deskflow::gui::ThunderboltLink", "Looking for a Thunderbolt server…")});
       operation.watch(DNSServiceBrowse(&operation.ref, 0, index, serviceType, "local.", browse, this), failure());
     }
   }
@@ -103,13 +103,13 @@ public:
   const QString address;
   const bool direct;
   Endpoint target;
-  QString status;
+  Status status;
   QString peer;
   bool ambiguous = false;
   bool unavailable = false;
 
 private:
-  void publish(Endpoint endpoint, const QString &text, const QString &name = {})
+  void publish(Endpoint endpoint, Status text, const QString &name = {})
   {
     target = endpoint;
     status = text;
@@ -136,7 +136,10 @@ private:
     auto &self = *static_cast<Discovery *>(context);
     if (error)
       return self.failure()(error);
-    self.publish({self.address, self.serverPort}, ThunderboltLink::tr("Thunderbolt server ready"));
+    self.publish(
+        {self.address, self.serverPort},
+        Status{QT_TRANSLATE_NOOP("deskflow::gui::ThunderboltLink", "Thunderbolt server ready")}
+    );
   }
 
   static void browse(
@@ -159,8 +162,11 @@ private:
     self.ambiguous = self.instances.size() > 1;
     if (self.instances.size() != 1) {
       self.publish(
-          {}, self.instances.isEmpty() ? ThunderboltLink::tr("Looking for a Thunderbolt server…")
-                                       : ThunderboltLink::tr("Multiple servers found. Select Manual to choose one.")
+          {}, self.instances.isEmpty()
+                  ? Status{QT_TRANSLATE_NOOP("deskflow::gui::ThunderboltLink", "Looking for a Thunderbolt server…")}
+                  : Status{QT_TRANSLATE_NOOP(
+                        "deskflow::gui::ThunderboltLink", "Multiple servers found. Select Manual to choose one."
+                    )}
       );
       return;
     }
@@ -193,15 +199,21 @@ private:
     const QHostAddress ip(field(self.direct ? "ip4" : "ip6"));
     const auto remote = self.direct ? (DirectCable::validAddress(ip) ? ip.toString() : QString()) : scopedAddress(ip);
     if (remote.isEmpty() || remote == self.address || !port) {
-      self.publish({}, ThunderboltLink::tr("Invalid Thunderbolt server address"));
+      self.publish(
+          {}, Status{QT_TRANSLATE_NOOP("deskflow::gui::ThunderboltLink", "Invalid Thunderbolt server address")}
+      );
       return;
     }
     if (!self.direct && !self.link.hasRoute(index, remote)) {
-      self.publish({}, ThunderboltLink::tr("Waiting for Thunderbolt IPv6 route…"));
+      self.publish(
+          {}, Status{QT_TRANSLATE_NOOP("deskflow::gui::ThunderboltLink", "Waiting for Thunderbolt IPv6 route…")}
+      );
       return;
     }
     self.publish(
-        {remote, qFromBigEndian(port)}, ThunderboltLink::tr("Thunderbolt server found"), field("name").simplified()
+        {remote, qFromBigEndian(port)},
+        Status{QT_TRANSLATE_NOOP("deskflow::gui::ThunderboltLink", "Thunderbolt server found")},
+        field("name").simplified()
     );
   }
 };
@@ -233,7 +245,7 @@ void ThunderboltLink::stop()
   update({}, {});
 }
 
-void ThunderboltLink::update(Endpoint endpoint, const QString &status, const QString &peer)
+void ThunderboltLink::update(Endpoint endpoint, Status status, const QString &peer)
 {
   const bool changed = endpoint != m_endpoint;
   if (!changed && status == m_status && peer == m_peer)
@@ -251,7 +263,10 @@ void ThunderboltLink::failed(Discovery *source, int error)
   qWarning("Thunderbolt Bonjour error on interface %u: %d", source->interfaceIndex, error);
   source->unavailable = true;
   source->target = {};
-  source->status = tr("Bonjour unavailable (%1). Check Local Network access.").arg(error);
+  source->status = Status{
+      QT_TRANSLATE_NOOP("deskflow::gui::ThunderboltLink", "Bonjour unavailable (%1). Check Local Network access."),
+      error
+  };
   selectEndpoint();
   if (error != kDNSServiceErr_PolicyDenied)
     m_retry.start(5000);
@@ -264,14 +279,22 @@ void ThunderboltLink::selectEndpoint()
   const bool differentPeers =
       primary && usb && !primary->peer.isEmpty() && !usb->peer.isEmpty() && primary->peer != usb->peer;
   if (differentPeers || (primary && primary->ambiguous) || (usb && usb->ambiguous)) {
-    update({}, tr("Multiple servers found. Select Manual to choose one."));
+    update(
+        {}, Status{QT_TRANSLATE_NOOP(
+                "deskflow::gui::ThunderboltLink", "Multiple servers found. Select Manual to choose one."
+            )}
+    );
     return;
   }
-  const bool registering = m_server && primary && primary->status.isEmpty();
+  const bool registering = m_server && primary && !primary->status.source;
   auto *selected = primary && (!primary->target.address.isEmpty() || registering) ? primary : usb;
   if (!selected || selected->target.address.isEmpty()) {
     const auto *waiting = primary ? primary : usb;
-    update({}, registering ? tr("Starting Bonjour…") : waiting ? waiting->status : m_waitStatus);
+    update(
+        {}, registering ? Status{QT_TRANSLATE_NOOP("deskflow::gui::ThunderboltLink", "Starting Bonjour…")}
+            : waiting   ? waiting->status
+                        : m_waitStatus
+    );
     return;
   }
   auto endpoint = selected->target;
@@ -313,7 +336,11 @@ void ThunderboltLink::refresh()
     m_power.setCableConnected(false);
     m_direct.reset();
     m_discovery.reset();
-    update({}, ThunderboltLink::tr("Enable TLS and peer fingerprint checks in Settings"));
+    update(
+        {}, Status{QT_TRANSLATE_NOOP(
+                "deskflow::gui::ThunderboltLink", "Enable TLS and peer fingerprint checks in Settings"
+            )}
+    );
     return;
   }
   const auto interface = QNetworkInterface::interfaceFromName(bridge);
@@ -335,10 +362,10 @@ void ThunderboltLink::refresh()
   }
   const auto usb = active ? directCable() : DirectCable{};
   const auto peer = m_discovery && !m_server && m_discovery->address == local ? m_discovery->target.address : QString();
-  m_waitStatus = tr("Waiting for Thunderbolt cable…");
+  m_waitStatus = Status{QT_TRANSLATE_NOOP("deskflow::gui::ThunderboltLink", "Waiting for Thunderbolt cable…")};
   if (!local.isEmpty() && !hasRoute(interface.index(), peer)) {
     local.clear();
-    m_waitStatus = tr("Waiting for Thunderbolt IPv6 route…");
+    m_waitStatus = Status{QT_TRANSLATE_NOOP("deskflow::gui::ThunderboltLink", "Waiting for Thunderbolt IPv6 route…")};
   }
   const auto sync = [this](std::unique_ptr<Discovery> &slot, int index, const QString &address) {
     if (slot && !slot->unavailable && slot->interfaceIndex == uint32_t(index) && slot->address == address)

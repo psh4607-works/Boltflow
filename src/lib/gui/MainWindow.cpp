@@ -12,6 +12,7 @@
 
 #include "Diagnostic.h"
 #include "StyleUtils.h"
+#include "common/I18N.h"
 
 #include "dialogs/AboutDialog.h"
 #include "dialogs/ClientConfigDialog.h"
@@ -759,20 +760,24 @@ void MainWindow::createMenuBar()
 
   m_menuEdit->addAction(m_actionSettings);
 #ifdef Q_OS_MACOS
-  auto *mac = m_menuEdit->addMenu(QStringLiteral("macOS (restart %1 after changes)").arg(kAppName));
-  const auto option = [mac](const QString &name, const QString &key) {
-    auto *action = mac->addAction(name);
+  auto *mac = m_menuEdit->addMenu(tr("macOS (restart %1 after changes)").arg(kAppName));
+  connect(I18N::instance(), &I18N::languageChanged, mac, [mac] {
+    mac->setTitle(tr("macOS (restart %1 after changes)").arg(kAppName));
+  });
+  const auto option = [mac](const char *name, const QString &key) {
+    auto *action = mac->addAction(tr(name));
+    connect(I18N::instance(), &I18N::languageChanged, action, [action, name] { action->setText(tr(name)); });
     action->setCheckable(true);
     action->setChecked(Settings::value(key).toBool());
     QObject::connect(action, &QAction::toggled, mac, [key](bool checked) { Settings::setValue(key, checked); });
   };
-  option(QStringLiteral("Server • Remote Caps Lock sends Control+Space"), Settings::Mac::RemoteCaps);
-  option(QStringLiteral("Server • Trackpad shortcuts"), Settings::Mac::TrackpadShortcuts);
-  option(QStringLiteral("Client • Move pointer out of Dock on departure"), Settings::Mac::AvoidDock);
-  option(QStringLiteral("Direct link recovery"), Settings::Mac::DirectLink);
+  option(QT_TR_NOOP("Server • Remote Caps Lock sends Control+Space"), Settings::Mac::RemoteCaps);
+  option(QT_TR_NOOP("Server • Trackpad shortcuts"), Settings::Mac::TrackpadShortcuts);
+  option(QT_TR_NOOP("Client • Move pointer out of Dock on departure"), Settings::Mac::AvoidDock);
+  option(QT_TR_NOOP("Direct link recovery"), Settings::Mac::DirectLink);
   mac->addSeparator();
-  option(QStringLiteral("Block outgoing clipboard"), Settings::Mac::BlockClipboardSend);
-  option(QStringLiteral("Block incoming clipboard"), Settings::Mac::BlockClipboardReceive);
+  option(QT_TR_NOOP("Block outgoing clipboard"), Settings::Mac::BlockClipboardSend);
+  option(QT_TR_NOOP("Block incoming clipboard"), Settings::Mac::BlockClipboardReceive);
 #endif
 
   m_menuView->addAction(m_logDock->toggleViewAction());
@@ -1167,6 +1172,7 @@ void MainWindow::changeEvent(QEvent *e)
     setTrayIcon();
   } else if (e->type() == QEvent::LanguageChange) {
     ui->retranslateUi(this);
+    updateLinkStatus();
     updateModeControlLabels();
     updateNetworkInfo();
     updateStatus();

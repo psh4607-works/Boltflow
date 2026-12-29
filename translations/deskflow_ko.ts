@@ -487,6 +487,34 @@ Do you want to connect to the server?
 <context>
     <name>MainWindow</name>
     <message>
+        <source>macOS (restart %1 after changes)</source>
+        <translation>macOS (변경 후 %1 재시작)</translation>
+    </message>
+    <message>
+        <source>Server • Remote Caps Lock sends Control+Space</source>
+        <translation>서버 • 원격 Caps Lock을 Control+Space로 전송</translation>
+    </message>
+    <message>
+        <source>Server • Trackpad shortcuts</source>
+        <translation>서버 • 트랙패드 단축 동작</translation>
+    </message>
+    <message>
+        <source>Client • Move pointer out of Dock on departure</source>
+        <translation>클라이언트 • 화면을 떠날 때 포인터를 Dock 밖으로 이동</translation>
+    </message>
+    <message>
+        <source>Direct link recovery</source>
+        <translation>직접 연결 복구</translation>
+    </message>
+    <message>
+        <source>Block outgoing clipboard</source>
+        <translation>클립보드 보내기 차단</translation>
+    </message>
+    <message>
+        <source>Block incoming clipboard</source>
+        <translation>클립보드 받기 차단</translation>
+    </message>
+    <message>
         <source>Power…</source>
         <translation>전원 설정…</translation>
     </message>
@@ -636,11 +664,11 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Invalid Computer Name</source>
-        <translation type="unfinished"></translation>
+        <translation>잘못된 컴퓨터 이름</translation>
     </message>
     <message>
         <source>Computer name already exists</source>
-        <translation type="unfinished"></translation>
+        <translation>이미 사용 중인 컴퓨터 이름입니다.</translation>
     </message>
     <message>
         <source>No IP Detected</source>
@@ -789,15 +817,15 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>Don&apos;t show this again</source>
-        <translation type="unfinished"></translation>
+        <translation>다시 표시하지 않기</translation>
     </message>
     <message>
         <source>Missing Keyboard Layouts</source>
-        <translation type="unfinished"></translation>
+        <translation>설치되지 않은 키보드 레이아웃</translation>
     </message>
     <message>
         <source>&lt;p&gt;Keyboard layout support requires matching layouts on all computers. The following layouts from the other computer are not installed on this computer:&lt;/p&gt;&lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Please install them to enable support for these layouts.&lt;/p&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;p&gt;모든 컴퓨터의 키보드 레이아웃이 일치해야 합니다. 상대 컴퓨터의 다음 레이아웃이 이 컴퓨터에 없습니다.&lt;/p&gt;&lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;사용하려면 해당 레이아웃을 설치하세요.&lt;/p&gt;</translation>
     </message>
 </context>
 <context>
@@ -884,7 +912,7 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>A new client called &apos;%1&apos; has been accepted. You&apos;ll need to add it to your server&apos;s computer layout.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 클라이언트 ‘%1’의 연결을 승인했습니다. 서버의 컴퓨터 배치에 추가하세요.</translation>
     </message>
     <message>
         <source>Ignore</source>
@@ -999,6 +1027,18 @@ Additionally, check you are able to %1 the server config file: %2</source>
 </context>
 <context>
     <name>ServerConfigDialog</name>
+    <message>
+        <source>Could not save the display arrangement.</source>
+        <translation>디스플레이 배치를 저장하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Arrange Displays</source>
+        <translation>디스플레이 배치</translation>
+    </message>
+    <message>
+        <source>Manage Computers</source>
+        <translation>컴퓨터 관리</translation>
+    </message>
     <message>
         <source>Server Configuration</source>
         <translation>서버 설정</translation>
@@ -1585,6 +1625,120 @@ Enabling this setting will disable the server config GUI.</source>
     <message>
         <source>Only prevent sleep when connected to a power adapter</source>
         <translation>전원 어댑터 연결 시에만 잠자기 방지</translation>
+    </message>
+</context>
+<context>
+    <name>DisplayArrangement</name>
+    <message>
+        <source>Display arrangement</source>
+        <translation>디스플레이 배치</translation>
+    </message>
+    <message>
+        <source>Connect both Macs via Thunderbolt to arrange displays.</source>
+        <translation>두 Mac을 Thunderbolt로 연결하면 디스플레이를 배치할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Drag each client display. Move the pointer or a window across a green edge.</source>
+        <translation>클라이언트 화면을 하나씩 드래그하세요. 초록색 경계로 포인터와 창을 옮길 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>This layout applies only to Boltflow. macOS keeps its display arrangement.</source>
+        <translation>이 배치는 Boltflow에만 적용됩니다. macOS 디스플레이 배치는 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>Connect every screen to the layout before saving.</source>
+        <translation>저장하기 전에 모든 화면의 가장자리를 이어 주세요.</translation>
+    </message>
+    <message>
+        <source>Client</source>
+        <translation>클라이언트</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>서버</translation>
+    </message>
+</context>
+<context>
+    <name>WindowShare</name>
+    <message>
+        <source>Actual Pixels</source>
+        <translation>실제 픽셀</translation>
+    </message>
+    <message>
+        <source>Fit Window</source>
+        <translation>창에 맞추기</translation>
+    </message>
+    <message>
+        <source>Stop Sharing</source>
+        <translation>공유 종료</translation>
+    </message>
+    <message>
+        <source>Bring Back</source>
+        <translation>가져오기</translation>
+    </message>
+    <message>
+        <source>Stop sharing and return the window to its original position</source>
+        <translation>공유를 종료하고 원래 위치로 가져오기</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Copy Here</source>
+        <translation>여기에 복사</translation>
+    </message>
+    <message>
+        <source>Choose a destination folder. Show the Finder path bar (⌥⌘P) for automatic detection.</source>
+        <translation>대상 폴더를 선택하세요. Finder 경로 막대(⌥⌘P)를 켜면 자동으로 인식할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Receiving</source>
+        <translation>받는 중</translation>
+    </message>
+    <message>
+        <source>Sending</source>
+        <translation>보내는 중</translation>
+    </message>
+    <message>
+        <source>Preparing transfer…</source>
+        <translation>전송 준비 중…</translation>
+    </message>
+    <message>
+        <source>Items copied: %1</source>
+        <translation>%1개 항목 복사 완료</translation>
+    </message>
+    <message>
+        <source>Transfer cancelled</source>
+        <translation>파일 전송 취소됨</translation>
+    </message>
+    <message>
+        <source>Invalid file information or size.</source>
+        <translation>파일 정보나 크기가 올바르지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Only regular files and folders can be copied. Check for links or special files.</source>
+        <translation>일반 파일과 폴더만 복사할 수 있습니다. 링크나 특수 파일을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>The source changed. Copy it again.</source>
+        <translation>원본이 변경되었습니다. 다시 복사하세요.</translation>
+    </message>
+    <message>
+        <source>Choose a writable folder in Finder.</source>
+        <translation>Finder에서 쓰기 가능한 폴더를 선택하세요.</translation>
+    </message>
+    <message>
+        <source>File transfer timed out.</source>
+        <translation>파일 전송 시간이 초과되었습니다.</translation>
+    </message>
+    <message>
+        <source>Waiting for the receiver or disconnected.</source>
+        <translation>수신 대기 중이거나 연결이 끊겼습니다.</translation>
+    </message>
+    <message>
+        <source>The other Mac cannot send the files. Check the source and permissions.</source>
+        <translation>상대 Mac에서 전송할 수 없습니다. 원본과 권한을 확인하세요.</translation>
     </message>
 </context>
 </TS>

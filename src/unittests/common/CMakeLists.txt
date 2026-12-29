@@ -22,6 +22,10 @@ create_test(
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/common"
 )
 
+if(APPLE AND MAC_PERSONAL_BUILD)
+  add_dependencies(I18NTests app_translations boltflow_message_index)
+endif()
+
 create_test(
   NAME KeySequenceTests
   DEPENDS common

@@ -219,13 +219,21 @@ import AppKit
 
   private func showHandle(in frame: CGRect) {
     let panel = makePanel(in: frame)
-    panel.title = "Boltflow • 가져오기"
-    let button = NSButton(title: "↩ 가져오기", target: self, action: #selector(bringBack))
+    let button = NSButton(title: "", target: self, action: #selector(bringBack))
     button.isBordered = false
-    button.toolTip = "공유를 종료하고 원래 위치로 가져오기"
     panel.contentView = button
     panel.orderFrontRegardless()
     handle = panel
+    updateLanguage()
+    NotificationCenter.default.addObserver(self, selector: #selector(updateLanguage), name: .boltflowLanguageChanged, object: nil)
+  }
+
+  @objc private func updateLanguage() {
+    guard let button = handle?.contentView as? NSButton else { return }
+    let title = translate("WindowShare", "Bring Back")
+    handle?.title = "Boltflow • " + title
+    button.title = "↩ " + title
+    button.toolTip = translate("WindowShare", "Stop sharing and return the window to its original position")
   }
 
   @objc private func bringBack() { recall() }

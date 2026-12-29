@@ -8,10 +8,22 @@
 
 #include "CoreArgParser.h"
 #ifdef DESKFLOW_WINDOW_SHARING
+#include "WindowTranslations.h"
+#include "common/I18N.h"
 #include "common/Settings.h"
 #include "common/WindowSharing.h"
 #include "io/StreamFilter.h"
 #include "net/SecureSocket.h"
+#include <QCoreApplication>
+
+extern "C" void boltflowLanguageChanged();
+
+const char *boltflowTranslate(const char *context, const char *source)
+{
+  thread_local QByteArray result;
+  result = QCoreApplication::translate(context, source).toUtf8();
+  return result.constData();
+}
 
 extern "C" void deskflowWindowStart(uintptr_t, const char *, const char *, const char *, int, int);
 extern "C" int32_t deskflowFileDrag(int32_t, int32_t, int32_t, int32_t);
@@ -175,6 +187,7 @@ int main(int argc, char **argv)
     }
     Settings::useThunderboltEndpoint(parser.serverMode(), address.toString(), port);
 #ifdef DESKFLOW_WINDOW_SHARING
+    QObject::connect(I18N::instance(), &I18N::languageChanged, &app, [] { boltflowLanguageChanged(); });
     deskflow::startWindowSharing = attachWindowChannel;
     deskflow::displayMove = deskflowDisplayMove;
     deskflow::fileDrag = deskflowFileDrag;

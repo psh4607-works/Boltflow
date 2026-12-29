@@ -19,11 +19,36 @@ if(CLEAN_TRS)
   list(APPEND TR_OPTIONS -no-obsolete)
 endif()
 
-# English will have only plurals
-qt_create_translation(TRS ${CMAKE_SOURCE_DIR}/src ${CMAKE_PROJECT_NAME}_en.ts OPTIONS -pluralonly ${TR_OPTIONS})
+# Include Swift calls to translate(context, source) in the Qt catalog.
+file(GLOB SWIFT_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/lib/window-share/Sources/*.swift")
+set(TRANSLATABLE_SWIFT)
+foreach(source IN LISTS SWIFT_SOURCES)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${source}")
+  file(STRINGS "${source}" matches REGEX "translate[ \t]*\\(")
+  if(matches)
+    list(APPEND TRANSLATABLE_SWIFT "${source}")
+  endif()
+endforeach()
 
-# Other languages contain the full set of strings.
-qt_create_translation(TRS ${CMAKE_SOURCE_DIR}/src ${${CMAKE_PROJECT_NAME}_TRS} OPTIONS ${TR_OPTIONS})
+if(APPLE AND MAC_PERSONAL_BUILD)
+  # Building the app must not rewrite the versioned translation sources.
+  qt_add_translation(TRS ${CMAKE_PROJECT_NAME}_en.ts ${${CMAKE_PROJECT_NAME}_TRS})
+  set(BOLTFLOW_SOURCES ${CMAKE_SOURCE_DIR}/src/lib ${CMAKE_SOURCE_DIR}/src/apps ${TRANSLATABLE_SWIFT})
+  if(BUILD_TESTS)
+    add_custom_target(boltflow_message_index
+      COMMAND Qt6::lupdate ${BOLTFLOW_SOURCES} ${TR_OPTIONS} -no-obsolete -ts "${CMAKE_CURRENT_BINARY_DIR}/messages.ts"
+      BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/messages.ts"
+      VERBATIM)
+  endif()
+  add_custom_target(update_boltflow_translations
+    COMMAND Qt6::lupdate ${BOLTFLOW_SOURCES}
+            ${TR_OPTIONS} -ts ${${CMAKE_PROJECT_NAME}_TRS}
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    VERBATIM)
+else()
+  qt_create_translation(TRS ${CMAKE_SOURCE_DIR}/src ${CMAKE_PROJECT_NAME}_en.ts OPTIONS -pluralonly ${TR_OPTIONS})
+  qt_create_translation(TRS ${CMAKE_SOURCE_DIR}/src/lib ${CMAKE_SOURCE_DIR}/src/apps ${TRANSLATABLE_SWIFT} ${${CMAKE_PROJECT_NAME}_TRS} OPTIONS ${TR_OPTIONS})
+endif()
 
 #ensure that the targets are built always
 add_custom_target(app_translations ALL DEPENDS ${TRS})
@@ -45,7 +70,7 @@ else()
   add_custom_command(
     TARGET app_translations POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory ${BUNDLE_TR_DIR}
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_BINARY_DIR}/*.qm" ${BUNDLE_TR_DIR}
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${TRS} ${BUNDLE_TR_DIR}
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${MAC_QT_LANG_PATH}/qtbase_en.qm" "${BUNDLE_TR_DIR}/qt_en.qm"
   )
 

@@ -52,6 +52,7 @@ public func deskflowWindowStop(_ token: UInt) {
 
   override init() {
     super.init()
+    NotificationCenter.default.addObserver(self, selector: #selector(updateLanguage), name: .boltflowLanguageChanged, object: nil)
     cable.edgeChanged = { [weak self] edge in
       self?.pending?.cancel()
       guard let self else { return }
@@ -97,10 +98,14 @@ public func deskflowWindowStop(_ token: UInt) {
     }
     guard sharing else { return }
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    item.button?.title = "Boltflow • Stop sharing"
     item.button?.target = self
     item.button?.action = #selector(stopSharing)
     indicator = item
+    updateLanguage()
+  }
+
+  @objc private func updateLanguage() {
+    indicator?.button?.title = "Boltflow • " + translate("WindowShare", "Stop Sharing")
   }
 
   @objc private func stopSharing() {

@@ -90,7 +90,7 @@ final class FileChannel {
   func request(_ offer: UUID, to directory: URL, id: UUID) {
     queue.async {
       guard self.online, self.receiving == nil, self.sending != id else {
-        self.report(id, .failed("수신 대기 중이거나 연결이 끊겼습니다."))
+        self.report(id, .failed(translate("WindowShare", "Waiting for the receiver or disconnected.")))
         return
       }
       self.directory = directory
@@ -174,7 +174,7 @@ final class FileChannel {
       case .cancel(let id): end(id, .cancelled)
       case .committed(let id, let count):
         if sending == id { end(id, .completed(count)) }
-      case .failed(let id): end(id, .failed("상대 Mac에서 전송할 수 없습니다. 원본과 권한을 확인하세요."))
+      case .failed(let id): end(id, .failed(translate("WindowShare", "The other Mac cannot send the files. Check the source and permissions.")))
       case .start(let id, let bytes, let count):
         guard id == receiving, let directory, sink == nil else { return }
         sink = try FileSink(directory: directory, bytes: bytes, count: count)

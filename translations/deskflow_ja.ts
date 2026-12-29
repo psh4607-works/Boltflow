@@ -487,6 +487,86 @@ Do you want to connect to the server?
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Power…</source>
+        <translation>電源…</translation>
+    </message>
+    <message>
+        <source>Thunderbolt automatic</source>
+        <translation>Thunderbolt 自動接続</translation>
+    </message>
+    <message>
+        <source>Find a paired Mac on the Thunderbolt Bridge using Bonjour.</source>
+        <translation>Bonjour で Thunderbolt ブリッジ上のペアリング済みの Mac を探します。</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>手動</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>ポート</translation>
+    </message>
+    <message>
+        <source>Discovers paired Macs over Thunderbolt</source>
+        <translation>Thunderbolt でペアリング済みの Mac を検索</translation>
+    </message>
+    <message>
+        <source>Connected via direct IPv4</source>
+        <translation>IPv4 で直接接続済み</translation>
+    </message>
+    <message>
+        <source>Connecting via direct IPv4…</source>
+        <translation>IPv4 で直接接続中…</translation>
+    </message>
+    <message>
+        <source>Cable connected</source>
+        <translation>ケーブル接続済み</translation>
+    </message>
+    <message>
+        <source>Connected via Thunderbolt</source>
+        <translation>Thunderbolt で接続済み</translation>
+    </message>
+    <message>
+        <source>Waiting for a client…</source>
+        <translation>クライアントを待機中…</translation>
+    </message>
+    <message>
+        <source>Connecting via Thunderbolt…</source>
+        <translation>Thunderbolt で接続中…</translation>
+    </message>
+    <message>
+        <source>%1 · Cable connected</source>
+        <translation>%1 · ケーブル接続済み</translation>
+    </message>
+    <message>
+        <source>macOS (restart %1 after changes)</source>
+        <translation>macOS（変更後に %1 を再起動）</translation>
+    </message>
+    <message>
+        <source>Server • Remote Caps Lock sends Control+Space</source>
+        <translation>サーバ • リモートの Caps Lock で Control+Space を送信</translation>
+    </message>
+    <message>
+        <source>Server • Trackpad shortcuts</source>
+        <translation>サーバ • トラックパッドのショートカット</translation>
+    </message>
+    <message>
+        <source>Client • Move pointer out of Dock on departure</source>
+        <translation>クライアント • 画面を離れるときにポインタを Dock の外へ移動</translation>
+    </message>
+    <message>
+        <source>Direct link recovery</source>
+        <translation>直接接続の復旧</translation>
+    </message>
+    <message>
+        <source>Block outgoing clipboard</source>
+        <translation>クリップボードの送信をブロック</translation>
+    </message>
+    <message>
+        <source>Block incoming clipboard</source>
+        <translation>クリップボードの受信をブロック</translation>
+    </message>
+    <message>
         <source>This computer&apos;s name:</source>
         <translation>このコンピューターの名前:</translation>
     </message>
@@ -584,11 +664,11 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Invalid Computer Name</source>
-        <translation type="unfinished"></translation>
+        <translation>無効なコンピュータ名</translation>
     </message>
     <message>
         <source>Computer name already exists</source>
-        <translation type="unfinished"></translation>
+        <translation>このコンピュータ名は使用中です。</translation>
     </message>
     <message>
         <source>No IP Detected</source>
@@ -834,7 +914,7 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>A new client called &apos;%1&apos; has been accepted. You&apos;ll need to add it to your server&apos;s computer layout.</source>
-        <translation type="unfinished"></translation>
+        <translation>クライアント「%1」を承認しました。サーバのコンピュータ配置に追加してください。</translation>
     </message>
     <message>
         <source>Ignore</source>
@@ -949,6 +1029,18 @@ Additionally, check you are able to %1 the server config file: %2</source>
 </context>
 <context>
     <name>ServerConfigDialog</name>
+    <message>
+        <source>Could not save the display arrangement.</source>
+        <translation>ディスプレイの配置を保存できませんでした。</translation>
+    </message>
+    <message>
+        <source>Arrange Displays</source>
+        <translation>ディスプレイを配置</translation>
+    </message>
+    <message>
+        <source>Manage Computers</source>
+        <translation>コンピュータを管理</translation>
+    </message>
     <message>
         <source>Server Configuration</source>
         <translation>サーバー設定</translation>
@@ -1105,6 +1197,10 @@ Enabling this setting will disable the server config GUI.</source>
 </context>
 <context>
     <name>SettingsDialog</name>
+    <message>
+        <source>Use Power… in Thunderbolt automatic mode.</source>
+        <translation>Thunderbolt 自動接続時は「電源…」を使用してください。</translation>
+    </message>
     <message>
         <source>Preferences</source>
         <translation>設定</translation>
@@ -1328,6 +1424,14 @@ Enabling this setting will disable the server config GUI.</source>
 <context>
     <name>StatusBar</name>
     <message>
+        <source>Thunderbolt automatic connection pending</source>
+        <translation>Thunderbolt の自動接続を待機中</translation>
+    </message>
+    <message>
+        <source>Cable connected</source>
+        <translation>ケーブル接続済み</translation>
+    </message>
+    <message>
         <source>%1 is not running</source>
         <translation>%1 は起動していません</translation>
     </message>
@@ -1437,6 +1541,206 @@ Enabling this setting will disable the server config GUI.</source>
     <message>
         <source>A computer with this name already exists</source>
         <translation type="unfinished">この名前のコンピューターはすでに存在します</translation>
+    </message>
+</context>
+<context>
+    <name>deskflow::gui::ThunderboltLink</name>
+    <message>
+        <source>Invalid server port</source>
+        <translation>サーバのポートが無効です</translation>
+    </message>
+    <message>
+        <source>Looking for a Thunderbolt server…</source>
+        <translation>Thunderbolt サーバを検索中…</translation>
+    </message>
+    <message>
+        <source>Thunderbolt server ready</source>
+        <translation>Thunderbolt サーバの準備完了</translation>
+    </message>
+    <message>
+        <source>Multiple servers found. Select Manual to choose one.</source>
+        <translation>複数のサーバが見つかりました。「手動」で選択してください。</translation>
+    </message>
+    <message>
+        <source>Invalid Thunderbolt server address</source>
+        <translation>Thunderbolt サーバのアドレスが無効です</translation>
+    </message>
+    <message>
+        <source>Thunderbolt server found</source>
+        <translation>Thunderbolt サーバが見つかりました</translation>
+    </message>
+    <message>
+        <source>Bonjour unavailable (%1). Check Local Network access.</source>
+        <translation>Bonjour を使用できません（%1）。ローカルネットワークの権限を確認してください。</translation>
+    </message>
+    <message>
+        <source>Enable TLS and peer fingerprint checks in Settings</source>
+        <translation>設定で TLS と接続先のフィンガープリント確認を有効にしてください</translation>
+    </message>
+    <message>
+        <source>Waiting for Thunderbolt IPv6 route…</source>
+        <translation>Thunderbolt の IPv6 経路を待機中…</translation>
+    </message>
+    <message>
+        <source>Waiting for Thunderbolt cable…</source>
+        <translation>Thunderbolt ケーブルの接続を待機中…</translation>
+    </message>
+    <message>
+        <source>Starting Bonjour…</source>
+        <translation>Bonjour を起動中…</translation>
+    </message>
+</context>
+<context>
+    <name>ThunderboltPowerDialog</name>
+    <message>
+        <source>Thunderbolt power settings</source>
+        <translation>Thunderbolt 電源設定</translation>
+    </message>
+    <message>
+        <source>Applies to this Mac during automatic connection. Screen lock stays in effect.</source>
+        <translation>自動接続中のこの Mac に適用されます。画面ロックは解除されません。</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>ディスプレイ</translation>
+    </message>
+    <message>
+        <source>Wake display on Thunderbolt connection</source>
+        <translation>Thunderbolt 接続時にディスプレイを復帰</translation>
+    </message>
+    <message>
+        <source>Wake display when the remote pointer enters</source>
+        <translation>リモートポインタが入ったらディスプレイを復帰</translation>
+    </message>
+    <message>
+        <source>Pointer entry applies only to the Mac receiving input.</source>
+        <translation>ポインタの設定は入力を受け取る Mac にのみ適用されます。</translation>
+    </message>
+    <message>
+        <source>System sleep</source>
+        <translation>システムのスリープ</translation>
+    </message>
+    <message>
+        <source>Prevent idle sleep while Thunderbolt is connected</source>
+        <translation>Thunderbolt 接続中は自動スリープを防ぐ</translation>
+    </message>
+    <message>
+        <source>Only prevent sleep when connected to a power adapter</source>
+        <translation>電源アダプタ接続時のみスリープを防ぐ</translation>
+    </message>
+</context>
+<context>
+    <name>DisplayArrangement</name>
+    <message>
+        <source>Display arrangement</source>
+        <translation>ディスプレイの配置</translation>
+    </message>
+    <message>
+        <source>Connect both Macs via Thunderbolt to arrange displays.</source>
+        <translation>両方の Mac を Thunderbolt で接続してディスプレイを配置してください。</translation>
+    </message>
+    <message>
+        <source>Drag each client display. Move the pointer or a window across a green edge.</source>
+        <translation>クライアントの画面をドラッグして配置します。緑の境界を越えてポインタやウインドウを移動できます。</translation>
+    </message>
+    <message>
+        <source>This layout applies only to Boltflow. macOS keeps its display arrangement.</source>
+        <translation>この配置は Boltflow 専用です。macOS の配置は変わりません。</translation>
+    </message>
+    <message>
+        <source>Connect every screen to the layout before saving.</source>
+        <translation>保存する前にすべての画面をつなげてください。</translation>
+    </message>
+    <message>
+        <source>Client</source>
+        <translation>クライアント</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>サーバ</translation>
+    </message>
+</context>
+<context>
+    <name>WindowShare</name>
+    <message>
+        <source>Actual Pixels</source>
+        <translation>実際のピクセル</translation>
+    </message>
+    <message>
+        <source>Fit Window</source>
+        <translation>ウインドウに合わせる</translation>
+    </message>
+    <message>
+        <source>Stop Sharing</source>
+        <translation>共有を停止</translation>
+    </message>
+    <message>
+        <source>Bring Back</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>Stop sharing and return the window to its original position</source>
+        <translation>共有を停止してウインドウを元の位置に戻す</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Copy Here</source>
+        <translation>ここにコピー</translation>
+    </message>
+    <message>
+        <source>Choose a destination folder. Show the Finder path bar (⌥⌘P) for automatic detection.</source>
+        <translation>コピー先を選んでください。Finder のパスバー（⌥⌘P）を表示すると自動検出できます。</translation>
+    </message>
+    <message>
+        <source>Receiving</source>
+        <translation>受信中</translation>
+    </message>
+    <message>
+        <source>Sending</source>
+        <translation>送信中</translation>
+    </message>
+    <message>
+        <source>Preparing transfer…</source>
+        <translation>転送を準備中…</translation>
+    </message>
+    <message>
+        <source>Items copied: %1</source>
+        <translation>%1 項目をコピーしました</translation>
+    </message>
+    <message>
+        <source>Transfer cancelled</source>
+        <translation>転送をキャンセルしました</translation>
+    </message>
+    <message>
+        <source>Invalid file information or size.</source>
+        <translation>ファイル情報またはサイズが無効です。</translation>
+    </message>
+    <message>
+        <source>Only regular files and folders can be copied. Check for links or special files.</source>
+        <translation>通常のファイルとフォルダのみコピーできます。リンクや特殊ファイルを確認してください。</translation>
+    </message>
+    <message>
+        <source>The source changed. Copy it again.</source>
+        <translation>コピー元が変更されました。再度コピーしてください。</translation>
+    </message>
+    <message>
+        <source>Choose a writable folder in Finder.</source>
+        <translation>Finder で書き込み可能なフォルダを選択してください。</translation>
+    </message>
+    <message>
+        <source>File transfer timed out.</source>
+        <translation>ファイル転送がタイムアウトしました。</translation>
+    </message>
+    <message>
+        <source>Waiting for the receiver or disconnected.</source>
+        <translation>受信側を待機中か、接続が切れています。</translation>
+    </message>
+    <message>
+        <source>The other Mac cannot send the files. Check the source and permissions.</source>
+        <translation>相手の Mac から送信できません。元のファイルと権限を確認してください。</translation>
     </message>
 </context>
 </TS>

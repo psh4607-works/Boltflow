@@ -78,11 +78,7 @@ ServerConfigDialog::ServerConfigDialog(QWidget *parent, ServerConfig &config)
     const auto showManagement = [this, management, toggle](bool manage) {
       m_displays->setVisible(!manage);
       management->setVisible(manage);
-      const bool korean = tr("Computers") == QStringLiteral("컴퓨터");
-      toggle->setText(
-          manage ? (korean ? QStringLiteral("디스플레이 배치") : tr("Arrange Displays"))
-                 : (korean ? QStringLiteral("컴퓨터 관리") : tr("Manage Computers"))
-      );
+      toggle->setText(manage ? tr("Arrange Displays") : tr("Manage Computers"));
     };
     connect(toggle, &QPushButton::toggled, this, showManagement);
     showManagement(false);

@@ -11,9 +11,12 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QList>
 #include <QMap>
 #include <QObject>
+#include <QSettings>
 #include <QTranslator>
 
 I18N *I18N::instance()
@@ -82,7 +85,25 @@ I18N::I18N(QObject *parent) : QObject{parent}
 
   static const auto s_prefix = QStringLiteral("_");
 
-  if (Settings::value(Settings::Core::Language).toString().isEmpty()) {
+  if (Settings::personalBuild()) {
+    // The GUI and the window-sharing core run in different processes.
+    auto *watcher = new QFileSystemWatcher(this);
+    const auto reload = [this, watcher] {
+      const auto path = Settings::settingsFile();
+      QSettings file(path, QSettings::IniFormat);
+      file.sync();
+      if (!watcher->files().contains(path))
+        watcher->addPath(path);
+      applyLanguage(file.value(Settings::Core::Language).toString());
+    };
+    connect(watcher, &QFileSystemWatcher::fileChanged, this, reload);
+    connect(watcher, &QFileSystemWatcher::directoryChanged, this, reload);
+    watcher->addPath(QFileInfo(Settings::settingsFile()).absolutePath());
+    reload();
+    return;
+  }
+  const auto saved = Settings::value(Settings::Core::Language).toString();
+  if (saved.isEmpty()) {
     auto appTranslator = new QTranslator(this);
     if (appTranslator->load(QLocale(), kAppId, s_prefix, m_appTrPath)) {
       m_currentTranslations.append(appTranslator);
@@ -99,21 +120,21 @@ I18N::I18N(QObject *parent) : QObject{parent}
       QCoreApplication::installTranslator(qtTranslator);
     }
   } else {
-    m_currentLang = Settings::value(Settings::Core::Language).toString();
-    const auto translations = m_translations.value(m_currentLang);
-    for (const auto &translation : translations) {
-      auto translator = new QTranslator(this);
-      if (translator->load(translation)) {
-        m_currentTranslations.append(translator);
-        QCoreApplication::installTranslator(translator);
-      }
-    }
+    applyLanguage(saved);
   }
 }
 
 QStringList I18N::detectedLanguages()
 {
-  return instance()->m_nameMap.values();
+  auto names = instance()->m_nameMap.values();
+  if (Settings::personalBuild()) {
+    for (const auto &code : {"ko", "en"}) {
+      const auto name = toNativeName(code);
+      if (names.removeOne(name))
+        names.prepend(name);
+    }
+  }
+  return names;
 }
 
 QString I18N::nativeTo639Name(QString nativeName)
@@ -141,25 +162,36 @@ void I18N::setLanguage(const QString &langName)
     return;
   }
 
-  instance()->m_currentLang = langName;
   Settings::setValue(Settings::Core::Language, langName);
+  instance()->applyLanguage(langName);
+}
 
-  for (const auto &translation : std::as_const(instance()->m_currentTranslations))
-    QCoreApplication::removeTranslator(translation);
+void I18N::applyLanguage(const QString &code)
+{
+  const auto language = m_translations.contains(code) ? code : QStringLiteral("en");
+  if (m_currentLang == language && !m_currentTranslations.isEmpty())
+    return;
 
-  qDeleteAll(instance()->m_currentTranslations);
-  instance()->m_currentTranslations.clear();
-
-  const auto translations = instance()->m_translations.value(langName);
-  for (const auto &translation : translations) {
-    auto translator = new QTranslator(instance());
-    if (translator->load(translation)) {
-      instance()->m_currentTranslations.append(translator);
-      QCoreApplication::installTranslator(translator);
-    }
+  m_currentLang = language;
+  for (auto *translator : std::as_const(m_currentTranslations)) {
+    QCoreApplication::removeTranslator(translator);
+    delete translator;
   }
+  m_currentTranslations.clear();
 
-  Q_EMIT instance()->languageChanged(langName);
+  const auto files = m_translations.value(language);
+  for (const auto &file : files) {
+    if (file.isEmpty())
+      continue;
+    auto *translator = new QTranslator(this);
+    if (!translator->load(file)) {
+      delete translator;
+      continue;
+    }
+    m_currentTranslations.append(translator);
+    QCoreApplication::installTranslator(translator);
+  }
+  Q_EMIT languageChanged(language);
 }
 
 void I18N::reDetectLanguages()

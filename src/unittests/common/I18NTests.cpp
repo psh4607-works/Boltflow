@@ -10,7 +10,11 @@
 #include "common/Settings.h"
 #include <QDir>
 #include <QFile>
+#include <QRegularExpression>
+#include <QSettings>
 #include <QSignalSpy>
+#include <QTranslator>
+#include <QXmlStreamReader>
 
 void I18NTests::initTestCase()
 {
@@ -108,6 +112,79 @@ void I18NTests::reDetectTest()
 
   I18N::reDetectLanguages();
   QCOMPARE(spy.count(), 1);
+}
+
+void I18NTests::boltflowLanguagePolicy()
+{
+  if (!Settings::personalBuild())
+    QSKIP("Boltflow only");
+  QCOMPARE(I18N::currentLanguage(), QStringLiteral("en"));
+  QCOMPARE(I18N::detectedLanguages().mid(0, 2), QStringList({"English", "한국어"}));
+  QSettings external(Settings::settingsFile(), QSettings::IniFormat);
+  for (const auto &code : {"ko", "ja", "unsupported", "es", "en"}) {
+    external.setValue(Settings::Core::Language, code);
+    external.sync();
+    QTRY_COMPARE(I18N::currentLanguage(), QString(code) == "unsupported" ? QString("en") : QString(code));
+  }
+}
+
+void I18NTests::boltflowCatalogs()
+{
+  if (!Settings::personalBuild())
+    QSKIP("Boltflow only");
+  for (const auto &code : m_langMap.values()) {
+    I18N::setLanguage(code);
+    QCOMPARE(I18N::currentLanguage(), code);
+    const auto stop = QCoreApplication::translate("WindowShare", "Stop Sharing");
+    QCOMPARE(stop == "Stop Sharing", code == "en");
+    QCOMPARE(QCoreApplication::translate("WindowShare", "Untranslated sample"), QString("Untranslated sample"));
+  }
+  I18N::setLanguage("en");
+}
+
+void I18NTests::translatedMessages()
+{
+  if (!Settings::personalBuild())
+    QSKIP("Boltflow only");
+
+  QFile index(QCoreApplication::applicationDirPath() + "/../../../translations/messages.ts");
+  QVERIFY(index.open(QIODevice::ReadOnly));
+  const auto messages = index.readAll();
+  const QRegularExpression placeholder("%(?:L?\\d+|n)");
+  QStringList failures;
+  for (const auto &code : m_langMap.values()) {
+    if (code == "en")
+      continue; // The source text is the English fallback.
+    QTranslator catalog;
+    QVERIFY(catalog.load(m_myTDir + "/deskflow_" + code + ".qm"));
+    QXmlStreamReader xml(messages);
+    QByteArray context;
+    int swiftMessages = 0;
+    while (!xml.atEnd()) {
+      if (xml.readNext() != QXmlStreamReader::StartElement)
+        continue;
+      if (xml.name() == u"name") {
+        context = xml.readElementText().toUtf8();
+      } else if (xml.name() == u"source") {
+        const auto source = xml.readElementText();
+        const auto translated = catalog.translate(context.constData(), source.toUtf8().constData(), nullptr, 1);
+        if (context == "WindowShare")
+          ++swiftMessages;
+        const auto label = code + "/" + context + ": " + source;
+        if (translated.isEmpty())
+          failures.append(label);
+        auto tokens = placeholder.globalMatch(source);
+        while (tokens.hasNext()) {
+          const auto token = tokens.next().captured();
+          if (!translated.contains(token) && token != "%n")
+            failures.append(label + " missing " + token);
+        }
+      }
+    }
+    QVERIFY2(!xml.hasError(), qPrintable(xml.errorString()));
+    QVERIFY(swiftMessages > 0);
+  }
+  QVERIFY2(failures.isEmpty(), qPrintable(failures.join("\n")));
 }
 
 QTEST_MAIN(I18NTests)

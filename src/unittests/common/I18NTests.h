@@ -12,6 +12,9 @@ class I18NTests : public QObject
 private Q_SLOTS:
   void initTestCase();
   void creationTest();
+  void boltflowLanguagePolicy();
+  void boltflowCatalogs();
+  void translatedMessages();
   void detectedLangTest();
   void check639NameTest_validMapValues();
   void check639NameTest_invalidName();

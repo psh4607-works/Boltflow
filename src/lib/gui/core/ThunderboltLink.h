@@ -36,7 +36,10 @@ public:
   }
   QString status() const
   {
-    return m_status;
+    if (!m_status.source)
+      return {};
+    auto message = tr(m_status.source);
+    return m_status.error ? message.arg(m_status.error) : message;
   }
   QString peer() const
   {
@@ -57,21 +60,28 @@ protected:
   void refresh();
 
 private:
+  // Keep the source until display so switching languages never restarts discovery.
+  struct Status
+  {
+    const char *source = nullptr;
+    int error = 0;
+    bool operator==(const Status &) const = default;
+  };
   class Discovery;
   void selectEndpoint();
   void failed(Discovery *source, int error);
-  void update(Endpoint endpoint, const QString &status, const QString &peer = {});
+  void update(Endpoint endpoint, Status status, const QString &peer = {});
 
   NetworkMonitor m_monitor;
   ThunderboltPower m_power;
   QTimer m_retry;
   std::unique_ptr<Discovery> m_discovery;
   std::unique_ptr<Discovery> m_direct;
-  QString m_waitStatus;
+  Status m_waitStatus;
   bool m_server = false;
   bool m_active = false;
   Endpoint m_endpoint;
-  QString m_status;
+  Status m_status;
   QString m_peer;
 };
 } // namespace deskflow::gui

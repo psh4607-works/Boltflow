@@ -487,6 +487,86 @@ Do you want to connect to the server?
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Power…</source>
+        <translation>电源…</translation>
+    </message>
+    <message>
+        <source>Thunderbolt automatic</source>
+        <translation>Thunderbolt 自动连接</translation>
+    </message>
+    <message>
+        <source>Find a paired Mac on the Thunderbolt Bridge using Bonjour.</source>
+        <translation>使用 Bonjour 在雷雳网桥上查找已配对的 Mac。</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>手动</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>端口</translation>
+    </message>
+    <message>
+        <source>Discovers paired Macs over Thunderbolt</source>
+        <translation>通过雷雳查找已配对的 Mac</translation>
+    </message>
+    <message>
+        <source>Connected via direct IPv4</source>
+        <translation>已通过 IPv4 直连</translation>
+    </message>
+    <message>
+        <source>Connecting via direct IPv4…</source>
+        <translation>正在通过 IPv4 直连…</translation>
+    </message>
+    <message>
+        <source>Cable connected</source>
+        <translation>线缆已连接</translation>
+    </message>
+    <message>
+        <source>Connected via Thunderbolt</source>
+        <translation>已通过雷雳连接</translation>
+    </message>
+    <message>
+        <source>Waiting for a client…</source>
+        <translation>正在等待客户端…</translation>
+    </message>
+    <message>
+        <source>Connecting via Thunderbolt…</source>
+        <translation>正在通过雷雳连接…</translation>
+    </message>
+    <message>
+        <source>%1 · Cable connected</source>
+        <translation>%1 · 线缆已连接</translation>
+    </message>
+    <message>
+        <source>macOS (restart %1 after changes)</source>
+        <translation>macOS（更改后重启 %1）</translation>
+    </message>
+    <message>
+        <source>Server • Remote Caps Lock sends Control+Space</source>
+        <translation>服务器 • 将远程 Caps Lock 作为 Control+Space 发送</translation>
+    </message>
+    <message>
+        <source>Server • Trackpad shortcuts</source>
+        <translation>服务器 • 触控板快捷手势</translation>
+    </message>
+    <message>
+        <source>Client • Move pointer out of Dock on departure</source>
+        <translation>客户端 • 离开屏幕时将指针移出程序坞</translation>
+    </message>
+    <message>
+        <source>Direct link recovery</source>
+        <translation>恢复直连</translation>
+    </message>
+    <message>
+        <source>Block outgoing clipboard</source>
+        <translation>阻止发送剪贴板内容</translation>
+    </message>
+    <message>
+        <source>Block incoming clipboard</source>
+        <translation>阻止接收剪贴板内容</translation>
+    </message>
+    <message>
         <source>This computer&apos;s name:</source>
         <translation>此计算机名称：</translation>
     </message>
@@ -584,11 +664,11 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Invalid Computer Name</source>
-        <translation type="unfinished"></translation>
+        <translation>电脑名称无效</translation>
     </message>
     <message>
         <source>Computer name already exists</source>
-        <translation type="unfinished"></translation>
+        <translation>电脑名称已存在。</translation>
     </message>
     <message>
         <source>No IP Detected</source>
@@ -737,15 +817,15 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>Don&apos;t show this again</source>
-        <translation type="unfinished"></translation>
+        <translation>不再显示</translation>
     </message>
     <message>
         <source>Missing Keyboard Layouts</source>
-        <translation type="unfinished"></translation>
+        <translation>缺少键盘布局</translation>
     </message>
     <message>
         <source>&lt;p&gt;Keyboard layout support requires matching layouts on all computers. The following layouts from the other computer are not installed on this computer:&lt;/p&gt;&lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Please install them to enable support for these layouts.&lt;/p&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;p&gt;所有电脑需要匹配的键盘布局。此电脑缺少对方使用的以下布局。&lt;/p&gt;&lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;请安装这些布局以启用相关支持。&lt;/p&gt;</translation>
     </message>
 </context>
 <context>
@@ -834,7 +914,7 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>A new client called &apos;%1&apos; has been accepted. You&apos;ll need to add it to your server&apos;s computer layout.</source>
-        <translation type="unfinished"></translation>
+        <translation>已接受新客户端“%1”。请将其添加到服务器的电脑布局中。</translation>
     </message>
     <message>
         <source>Ignore</source>
@@ -949,6 +1029,18 @@ Additionally, check you are able to %1 the server config file: %2</source>
 </context>
 <context>
     <name>ServerConfigDialog</name>
+    <message>
+        <source>Could not save the display arrangement.</source>
+        <translation>无法存储显示器排列。</translation>
+    </message>
+    <message>
+        <source>Arrange Displays</source>
+        <translation>排列显示器</translation>
+    </message>
+    <message>
+        <source>Manage Computers</source>
+        <translation>管理电脑</translation>
+    </message>
     <message>
         <source>Server Configuration</source>
         <translation>服务器配置</translation>
@@ -1105,6 +1197,10 @@ Enabling this setting will disable the server config GUI.</source>
 </context>
 <context>
     <name>SettingsDialog</name>
+    <message>
+        <source>Use Power… in Thunderbolt automatic mode.</source>
+        <translation>在雷雳自动连接模式下，请使用“电源…”。</translation>
+    </message>
     <message>
         <source>Preferences</source>
         <translation>首选项</translation>
@@ -1328,6 +1424,14 @@ Enabling this setting will disable the server config GUI.</source>
 <context>
     <name>StatusBar</name>
     <message>
+        <source>Thunderbolt automatic connection pending</source>
+        <translation>等待雷雳自动连接</translation>
+    </message>
+    <message>
+        <source>Cable connected</source>
+        <translation>线缆已连接</translation>
+    </message>
+    <message>
         <source>%1 is not running</source>
         <translation>%1 未在运行</translation>
     </message>
@@ -1437,6 +1541,206 @@ Enabling this setting will disable the server config GUI.</source>
     <message>
         <source>A computer with this name already exists</source>
         <translation type="unfinished">一台同名的计算机已经存在</translation>
+    </message>
+</context>
+<context>
+    <name>deskflow::gui::ThunderboltLink</name>
+    <message>
+        <source>Invalid server port</source>
+        <translation>服务器端口无效</translation>
+    </message>
+    <message>
+        <source>Looking for a Thunderbolt server…</source>
+        <translation>正在查找雷雳服务器…</translation>
+    </message>
+    <message>
+        <source>Thunderbolt server ready</source>
+        <translation>雷雳服务器已就绪</translation>
+    </message>
+    <message>
+        <source>Multiple servers found. Select Manual to choose one.</source>
+        <translation>找到多个服务器。请选择“手动”以指定服务器。</translation>
+    </message>
+    <message>
+        <source>Invalid Thunderbolt server address</source>
+        <translation>雷雳服务器地址无效</translation>
+    </message>
+    <message>
+        <source>Thunderbolt server found</source>
+        <translation>已找到雷雳服务器</translation>
+    </message>
+    <message>
+        <source>Bonjour unavailable (%1). Check Local Network access.</source>
+        <translation>Bonjour 不可用（%1）。请检查本地网络访问权限。</translation>
+    </message>
+    <message>
+        <source>Enable TLS and peer fingerprint checks in Settings</source>
+        <translation>请在设置中启用 TLS 和对端指纹验证</translation>
+    </message>
+    <message>
+        <source>Waiting for Thunderbolt IPv6 route…</source>
+        <translation>正在等待雷雳 IPv6 路由…</translation>
+    </message>
+    <message>
+        <source>Waiting for Thunderbolt cable…</source>
+        <translation>正在等待连接雷雳线缆…</translation>
+    </message>
+    <message>
+        <source>Starting Bonjour…</source>
+        <translation>正在启动 Bonjour…</translation>
+    </message>
+</context>
+<context>
+    <name>ThunderboltPowerDialog</name>
+    <message>
+        <source>Thunderbolt power settings</source>
+        <translation>雷雳电源设置</translation>
+    </message>
+    <message>
+        <source>Applies to this Mac during automatic connection. Screen lock stays in effect.</source>
+        <translation>自动连接时在此 Mac 上生效。屏幕锁定仍然有效。</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>显示器</translation>
+    </message>
+    <message>
+        <source>Wake display on Thunderbolt connection</source>
+        <translation>连接雷雳时唤醒显示器</translation>
+    </message>
+    <message>
+        <source>Wake display when the remote pointer enters</source>
+        <translation>远程指针移入时唤醒显示器</translation>
+    </message>
+    <message>
+        <source>Pointer entry applies only to the Mac receiving input.</source>
+        <translation>指针移入设置仅适用于接收输入的 Mac。</translation>
+    </message>
+    <message>
+        <source>System sleep</source>
+        <translation>系统睡眠</translation>
+    </message>
+    <message>
+        <source>Prevent idle sleep while Thunderbolt is connected</source>
+        <translation>连接雷雳期间阻止自动睡眠</translation>
+    </message>
+    <message>
+        <source>Only prevent sleep when connected to a power adapter</source>
+        <translation>仅在连接电源适配器时阻止睡眠</translation>
+    </message>
+</context>
+<context>
+    <name>DisplayArrangement</name>
+    <message>
+        <source>Display arrangement</source>
+        <translation>显示器排列</translation>
+    </message>
+    <message>
+        <source>Connect both Macs via Thunderbolt to arrange displays.</source>
+        <translation>请通过雷雳连接两台 Mac 以排列显示器。</translation>
+    </message>
+    <message>
+        <source>Drag each client display. Move the pointer or a window across a green edge.</source>
+        <translation>拖动各个客户端显示器。指针和窗口可以跨越绿色边界。</translation>
+    </message>
+    <message>
+        <source>This layout applies only to Boltflow. macOS keeps its display arrangement.</source>
+        <translation>此排列仅适用于 Boltflow。macOS 的显示器排列保持不变。</translation>
+    </message>
+    <message>
+        <source>Connect every screen to the layout before saving.</source>
+        <translation>请在保存前将所有屏幕连接到布局中。</translation>
+    </message>
+    <message>
+        <source>Client</source>
+        <translation>客户端</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>服务器</translation>
+    </message>
+</context>
+<context>
+    <name>WindowShare</name>
+    <message>
+        <source>Actual Pixels</source>
+        <translation>实际像素</translation>
+    </message>
+    <message>
+        <source>Fit Window</source>
+        <translation>适合窗口</translation>
+    </message>
+    <message>
+        <source>Stop Sharing</source>
+        <translation>停止共享</translation>
+    </message>
+    <message>
+        <source>Bring Back</source>
+        <translation>移回</translation>
+    </message>
+    <message>
+        <source>Stop sharing and return the window to its original position</source>
+        <translation>停止共享并将窗口移回原位</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Copy Here</source>
+        <translation>拷贝到此处</translation>
+    </message>
+    <message>
+        <source>Choose a destination folder. Show the Finder path bar (⌥⌘P) for automatic detection.</source>
+        <translation>请选择目标文件夹。在访达中显示路径栏（⌥⌘P）可自动识别。</translation>
+    </message>
+    <message>
+        <source>Receiving</source>
+        <translation>正在接收</translation>
+    </message>
+    <message>
+        <source>Sending</source>
+        <translation>正在发送</translation>
+    </message>
+    <message>
+        <source>Preparing transfer…</source>
+        <translation>正在准备传输…</translation>
+    </message>
+    <message>
+        <source>Items copied: %1</source>
+        <translation>已拷贝 %1 项</translation>
+    </message>
+    <message>
+        <source>Transfer cancelled</source>
+        <translation>传输已取消</translation>
+    </message>
+    <message>
+        <source>Invalid file information or size.</source>
+        <translation>文件信息或大小无效。</translation>
+    </message>
+    <message>
+        <source>Only regular files and folders can be copied. Check for links or special files.</source>
+        <translation>仅可拷贝普通文件和文件夹。请检查链接或特殊文件。</translation>
+    </message>
+    <message>
+        <source>The source changed. Copy it again.</source>
+        <translation>源文件已更改。请重新拷贝。</translation>
+    </message>
+    <message>
+        <source>Choose a writable folder in Finder.</source>
+        <translation>请在访达中选择可写入的文件夹。</translation>
+    </message>
+    <message>
+        <source>File transfer timed out.</source>
+        <translation>文件传输超时。</translation>
+    </message>
+    <message>
+        <source>Waiting for the receiver or disconnected.</source>
+        <translation>正在等待接收方或连接已断开。</translation>
+    </message>
+    <message>
+        <source>The other Mac cannot send the files. Check the source and permissions.</source>
+        <translation>另一台 Mac 无法发送文件。请检查源文件和权限。</translation>
     </message>
 </context>
 </TS>

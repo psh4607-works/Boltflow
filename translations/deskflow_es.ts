@@ -487,6 +487,86 @@ Do you want to connect to the server?
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Power…</source>
+        <translation>Energía…</translation>
+    </message>
+    <message>
+        <source>Thunderbolt automatic</source>
+        <translation>Thunderbolt automático</translation>
+    </message>
+    <message>
+        <source>Find a paired Mac on the Thunderbolt Bridge using Bonjour.</source>
+        <translation>Buscar un Mac enlazado en el puente Thunderbolt mediante Bonjour.</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Manual</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Puerto</translation>
+    </message>
+    <message>
+        <source>Discovers paired Macs over Thunderbolt</source>
+        <translation>Busca Mac enlazados por Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Connected via direct IPv4</source>
+        <translation>Conexión directa por IPv4</translation>
+    </message>
+    <message>
+        <source>Connecting via direct IPv4…</source>
+        <translation>Conectando directamente por IPv4…</translation>
+    </message>
+    <message>
+        <source>Cable connected</source>
+        <translation>Cable conectado</translation>
+    </message>
+    <message>
+        <source>Connected via Thunderbolt</source>
+        <translation>Conectado por Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Waiting for a client…</source>
+        <translation>Esperando al cliente…</translation>
+    </message>
+    <message>
+        <source>Connecting via Thunderbolt…</source>
+        <translation>Conectando por Thunderbolt…</translation>
+    </message>
+    <message>
+        <source>%1 · Cable connected</source>
+        <translation>%1 · Cable conectado</translation>
+    </message>
+    <message>
+        <source>macOS (restart %1 after changes)</source>
+        <translation>macOS (reinicia %1 tras los cambios)</translation>
+    </message>
+    <message>
+        <source>Server • Remote Caps Lock sends Control+Space</source>
+        <translation>Servidor • Enviar Control+Espacio al pulsar Bloq Mayús en remoto</translation>
+    </message>
+    <message>
+        <source>Server • Trackpad shortcuts</source>
+        <translation>Servidor • Gestos del trackpad</translation>
+    </message>
+    <message>
+        <source>Client • Move pointer out of Dock on departure</source>
+        <translation>Cliente • Sacar el puntero del Dock al salir</translation>
+    </message>
+    <message>
+        <source>Direct link recovery</source>
+        <translation>Recuperar conexión directa</translation>
+    </message>
+    <message>
+        <source>Block outgoing clipboard</source>
+        <translation>Bloquear envío del portapapeles</translation>
+    </message>
+    <message>
+        <source>Block incoming clipboard</source>
+        <translation>Bloquear recepción del portapapeles</translation>
+    </message>
+    <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Name can&apos;t have have spaces or special characters&lt;/p&gt;&lt;p&gt;Use Enter to save the name change.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;El nombre no puede tener espacios ni caracteres especiales&lt;/p&gt;&lt;p&gt;Use Enter para guardar el cambio de nombre.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
@@ -620,11 +700,11 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Invalid Computer Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de equipo no válido</translation>
     </message>
     <message>
         <source>Computer name already exists</source>
-        <translation type="unfinished"></translation>
+        <translation>El nombre del equipo ya existe.</translation>
     </message>
     <message>
         <source>No IP Detected</source>
@@ -737,15 +817,15 @@ Además, verifique que puede %1 el archivo de configuración del servidor: %2</t
     </message>
     <message>
         <source>Don&apos;t show this again</source>
-        <translation type="unfinished"></translation>
+        <translation>No volver a mostrar</translation>
     </message>
     <message>
         <source>Missing Keyboard Layouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Distribuciones de teclado ausentes</translation>
     </message>
     <message>
         <source>&lt;p&gt;Keyboard layout support requires matching layouts on all computers. The following layouts from the other computer are not installed on this computer:&lt;/p&gt;&lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Please install them to enable support for these layouts.&lt;/p&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;p&gt;Los equipos deben tener las mismas distribuciones de teclado. En este equipo faltan las siguientes.&lt;/p&gt;&lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Instálalas para poder usarlas.&lt;/p&gt;</translation>
     </message>
 </context>
 <context>
@@ -832,7 +912,7 @@ Además, verifique que puede %1 el archivo de configuración del servidor: %2</t
     </message>
     <message>
         <source>A new client called &apos;%1&apos; has been accepted. You&apos;ll need to add it to your server&apos;s computer layout.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se ha aceptado el cliente «%1». Añádelo a la disposición de equipos del servidor.</translation>
     </message>
     <message>
         <source>Ignore</source>
@@ -947,6 +1027,18 @@ Además, verifique que puede %1 el archivo de configuración del servidor: %2</t
 </context>
 <context>
     <name>ServerConfigDialog</name>
+    <message>
+        <source>Could not save the display arrangement.</source>
+        <translation>No se pudo guardar la disposición de las pantallas.</translation>
+    </message>
+    <message>
+        <source>Arrange Displays</source>
+        <translation>Organizar pantallas</translation>
+    </message>
+    <message>
+        <source>Manage Computers</source>
+        <translation>Gestionar equipos</translation>
+    </message>
     <message>
         <source>Server Configuration</source>
         <translation type="unfinished">Configuración del servidor</translation>
@@ -1103,6 +1195,10 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
 </context>
 <context>
     <name>SettingsDialog</name>
+    <message>
+        <source>Use Power… in Thunderbolt automatic mode.</source>
+        <translation>Usa «Energía…» en el modo automático de Thunderbolt.</translation>
+    </message>
     <message>
         <source>Preferences</source>
         <translation type="unfinished">Preferencias</translation>
@@ -1326,6 +1422,14 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
 <context>
     <name>StatusBar</name>
     <message>
+        <source>Thunderbolt automatic connection pending</source>
+        <translation>Esperando conexión automática por Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Cable connected</source>
+        <translation>Cable conectado</translation>
+    </message>
+    <message>
         <source>%1 is not running</source>
         <translation type="unfinished">%1 no se está ejecutando</translation>
     </message>
@@ -1436,6 +1540,206 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
     <message>
         <source>A computer with this name already exists</source>
         <translation type="unfinished">Ya existe un ordenador con este nombre</translation>
+    </message>
+</context>
+<context>
+    <name>deskflow::gui::ThunderboltLink</name>
+    <message>
+        <source>Invalid server port</source>
+        <translation>Puerto del servidor no válido</translation>
+    </message>
+    <message>
+        <source>Looking for a Thunderbolt server…</source>
+        <translation>Buscando servidor Thunderbolt…</translation>
+    </message>
+    <message>
+        <source>Thunderbolt server ready</source>
+        <translation>Servidor Thunderbolt listo</translation>
+    </message>
+    <message>
+        <source>Multiple servers found. Select Manual to choose one.</source>
+        <translation>Hay varios servidores. Elige uno en modo manual.</translation>
+    </message>
+    <message>
+        <source>Invalid Thunderbolt server address</source>
+        <translation>Dirección del servidor Thunderbolt no válida</translation>
+    </message>
+    <message>
+        <source>Thunderbolt server found</source>
+        <translation>Servidor Thunderbolt encontrado</translation>
+    </message>
+    <message>
+        <source>Bonjour unavailable (%1). Check Local Network access.</source>
+        <translation>Bonjour no disponible (%1). Comprueba el acceso a la red local.</translation>
+    </message>
+    <message>
+        <source>Enable TLS and peer fingerprint checks in Settings</source>
+        <translation>Activa TLS y la verificación de huellas en los ajustes</translation>
+    </message>
+    <message>
+        <source>Waiting for Thunderbolt IPv6 route…</source>
+        <translation>Esperando ruta IPv6 de Thunderbolt…</translation>
+    </message>
+    <message>
+        <source>Waiting for Thunderbolt cable…</source>
+        <translation>Esperando el cable Thunderbolt…</translation>
+    </message>
+    <message>
+        <source>Starting Bonjour…</source>
+        <translation>Iniciando Bonjour…</translation>
+    </message>
+</context>
+<context>
+    <name>ThunderboltPowerDialog</name>
+    <message>
+        <source>Thunderbolt power settings</source>
+        <translation>Ajustes de energía de Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Applies to this Mac during automatic connection. Screen lock stays in effect.</source>
+        <translation>Se aplica a este Mac en modo automático. La pantalla sigue bloqueada.</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Pantalla</translation>
+    </message>
+    <message>
+        <source>Wake display on Thunderbolt connection</source>
+        <translation>Activar la pantalla al conectar Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Wake display when the remote pointer enters</source>
+        <translation>Activar la pantalla al entrar el puntero remoto</translation>
+    </message>
+    <message>
+        <source>Pointer entry applies only to the Mac receiving input.</source>
+        <translation>Solo se aplica al Mac que recibe la entrada del puntero.</translation>
+    </message>
+    <message>
+        <source>System sleep</source>
+        <translation>Reposo del sistema</translation>
+    </message>
+    <message>
+        <source>Prevent idle sleep while Thunderbolt is connected</source>
+        <translation>Evitar el reposo automático al usar Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Only prevent sleep when connected to a power adapter</source>
+        <translation>Solo cuando el adaptador de corriente esté conectado</translation>
+    </message>
+</context>
+<context>
+    <name>DisplayArrangement</name>
+    <message>
+        <source>Display arrangement</source>
+        <translation>Disposición de pantallas</translation>
+    </message>
+    <message>
+        <source>Connect both Macs via Thunderbolt to arrange displays.</source>
+        <translation>Conecta ambos Mac por Thunderbolt para organizar las pantallas.</translation>
+    </message>
+    <message>
+        <source>Drag each client display. Move the pointer or a window across a green edge.</source>
+        <translation>Arrastra cada pantalla del cliente. Mueve el puntero o una ventana por un borde verde.</translation>
+    </message>
+    <message>
+        <source>This layout applies only to Boltflow. macOS keeps its display arrangement.</source>
+        <translation>Esta disposición solo afecta a Boltflow. macOS conserva la suya.</translation>
+    </message>
+    <message>
+        <source>Connect every screen to the layout before saving.</source>
+        <translation>Conecta todas las pantallas antes de guardar.</translation>
+    </message>
+    <message>
+        <source>Client</source>
+        <translation>Cliente</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>Servidor</translation>
+    </message>
+</context>
+<context>
+    <name>WindowShare</name>
+    <message>
+        <source>Actual Pixels</source>
+        <translation>Píxeles reales</translation>
+    </message>
+    <message>
+        <source>Fit Window</source>
+        <translation>Ajustar a la ventana</translation>
+    </message>
+    <message>
+        <source>Stop Sharing</source>
+        <translation>Dejar de compartir</translation>
+    </message>
+    <message>
+        <source>Bring Back</source>
+        <translation>Recuperar</translation>
+    </message>
+    <message>
+        <source>Stop sharing and return the window to its original position</source>
+        <translation>Dejar de compartir y devolver la ventana a su posición original</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Copy Here</source>
+        <translation>Copiar aquí</translation>
+    </message>
+    <message>
+        <source>Choose a destination folder. Show the Finder path bar (⌥⌘P) for automatic detection.</source>
+        <translation>Elige la carpeta de destino. Muestra la barra de ruta del Finder (⌥⌘P) para detectarla automáticamente.</translation>
+    </message>
+    <message>
+        <source>Receiving</source>
+        <translation>Recibiendo</translation>
+    </message>
+    <message>
+        <source>Sending</source>
+        <translation>Enviando</translation>
+    </message>
+    <message>
+        <source>Preparing transfer…</source>
+        <translation>Preparando transferencia…</translation>
+    </message>
+    <message>
+        <source>Items copied: %1</source>
+        <translation>Elementos copiados: %1</translation>
+    </message>
+    <message>
+        <source>Transfer cancelled</source>
+        <translation>Transferencia cancelada</translation>
+    </message>
+    <message>
+        <source>Invalid file information or size.</source>
+        <translation>Información o tamaño de archivo no válidos.</translation>
+    </message>
+    <message>
+        <source>Only regular files and folders can be copied. Check for links or special files.</source>
+        <translation>Solo se copian archivos y carpetas normales. Revisa los enlaces y archivos especiales.</translation>
+    </message>
+    <message>
+        <source>The source changed. Copy it again.</source>
+        <translation>El origen cambió. Vuelve a copiarlo.</translation>
+    </message>
+    <message>
+        <source>Choose a writable folder in Finder.</source>
+        <translation>Elige una carpeta con permiso de escritura en Finder.</translation>
+    </message>
+    <message>
+        <source>File transfer timed out.</source>
+        <translation>Se agotó el tiempo de transferencia.</translation>
+    </message>
+    <message>
+        <source>Waiting for the receiver or disconnected.</source>
+        <translation>Esperando al receptor o sin conexión.</translation>
+    </message>
+    <message>
+        <source>The other Mac cannot send the files. Check the source and permissions.</source>
+        <translation>El otro Mac no puede enviar los archivos. Revisa el origen y los permisos.</translation>
     </message>
 </context>
 </TS>

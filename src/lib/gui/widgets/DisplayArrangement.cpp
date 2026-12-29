@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
 #include "DisplayArrangement.h"
 
-#include <QCoreApplication>
 #include <QDir>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -14,14 +13,6 @@
 #include <algorithm>
 #include <csignal>
 
-namespace {
-QString label(const char *english, const char *korean)
-{
-  const auto translated = QCoreApplication::translate("ServerConfigDialog", "Computers");
-  return QString::fromUtf8(translated == QStringLiteral("컴퓨터") ? korean : english);
-}
-} // namespace
-
 DisplayArrangement::DisplayArrangement(const QString &directory, QWidget *parent)
     : QWidget(parent),
       m_directory(directory)
@@ -29,7 +20,7 @@ DisplayArrangement::DisplayArrangement(const QString &directory, QWidget *parent
   setObjectName("displayArrangement");
   setFocusPolicy(Qt::StrongFocus);
   setMinimumSize(510, 340);
-  setAccessibleName(label("Display arrangement", "디스플레이 배치"));
+  setAccessibleName(tr("Display arrangement"));
   QDir().mkpath(directory);
   m_watcher.addPath(directory);
   connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &DisplayArrangement::reload);
@@ -295,29 +286,16 @@ void DisplayArrangement::paintEvent(QPaintEvent *)
   painter.setPen(palette().color(QPalette::WindowText));
   if (!available()) {
     painter.drawText(
-        rect(), Qt::AlignCenter,
-        label(
-            "Connect both Macs via Thunderbolt to arrange displays.",
-            "두 Mac이 Thunderbolt로 연결되면 디스플레이를 배치할 수 있습니다."
-        )
+        rect(), Qt::AlignCenter | Qt::TextWordWrap, tr("Connect both Macs via Thunderbolt to arrange displays.")
     );
     return;
   }
-  const auto hint = label(
-      "Drag each client display. Move the pointer or a window across a green edge.",
-      "클라이언트 화면을 하나씩 드래그하세요. 초록색 경계로 커서와 창을 옮길 수 있습니다."
-  );
-  painter.drawText(rect().adjusted(0, 12, 0, 0), Qt::AlignHCenter | Qt::AlignTop, hint);
+  const auto hint = tr("Drag each client display. Move the pointer or a window across a green edge.");
+  painter.drawText(rect().adjusted(0, 4, 0, 0), Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, hint);
   painter.drawText(
-      rect().adjusted(0, 0, 0, -14), Qt::AlignHCenter | Qt::AlignBottom,
-      connected() ? label(
-                        "This layout applies only to Boltflow. macOS keeps its display arrangement.",
-                        "이 배치는 Boltflow에만 적용됩니다. macOS 디스플레이 배치는 유지됩니다."
-                    )
-                  : label(
-                        "Connect every screen to the layout before saving.",
-                        "모든 화면의 가장자리가 서로 이어지도록 배치해 주세요."
-                    )
+      rect().adjusted(0, 0, 0, -4), Qt::AlignHCenter | Qt::AlignBottom | Qt::TextWordWrap,
+      connected() ? tr("This layout applies only to Boltflow. macOS keeps its display arrangement.")
+                  : tr("Connect every screen to the layout before saving.")
   );
   const auto transform = projection();
   painter.setClipRect(rect().adjusted(0, 45, 0, -43));
@@ -338,7 +316,7 @@ void DisplayArrangement::paintEvent(QPaintEvent *)
     QFont title = font();
     title.setBold(true);
     painter.setFont(title);
-    const auto role = panel.client ? label("Client", "클라이언트") : label("Server", "서버");
+    const auto role = panel.client ? tr("Client") : tr("Server");
     const auto machine = panel.client ? m_clientName : m_serverName;
     const auto caption = machine.isEmpty() ? role : role + " · " + machine;
     const bool details = r.height() > 65;

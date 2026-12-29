@@ -357,8 +357,8 @@ private struct RemoteOffer {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "여기에 복사"
-        panel.message = "대상 폴더를 확인할 수 없습니다. Finder 경로 막대(⌥⌘P)를 켜면 자동으로 인식할 수 있습니다."
+        panel.prompt = translate("WindowShare", "Copy Here")
+        panel.message = translate("WindowShare", "Choose a destination folder. Show the Finder path bar (⌥⌘P) for automatic detection.")
         panel.begin { [weak self] answer in
           if answer == .OK, let url = panel.url { self?.download(offer, to: url) }
         }
@@ -381,18 +381,18 @@ private struct RemoteOffer {
     switch state {
     case .progress(let position, let size):
       guard visible else { return }
-      let action = receiving ? "받는 중" : "보내는 중"
+      let action = receiving ? translate("WindowShare", "Receiving") : translate("WindowShare", "Sending")
       let total = ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
       let current = ByteCountFormatter.string(fromByteCount: position, countStyle: .file)
       hud.cancel = { [weak self] in self?.channel?.cancel(id) }
       hud.show(
-        size > 0 ? "\(action)  \(current) / \(total)" : "전송 준비 중…",
+        size > 0 ? "\(action)  \(current) / \(total)" : translate("WindowShare", "Preparing transfer…"),
         progress: size > 0 ? Double(position) / Double(size) : nil)
       return
     case .completed(let count):
-      if visible { hud.show("\(count)개 항목 복사 완료", temporary: true) }
+      if visible { hud.show(translate("WindowShare", "Items copied: %1").replacingOccurrences(of: "%1", with: String(count)), temporary: true) }
     case .cancelled:
-      if visible { hud.show("파일 전송 취소됨", temporary: true) }
+      if visible { hud.show(translate("WindowShare", "Transfer cancelled"), temporary: true) }
     case .failed(let reason):
       if visible { hud.show(reason, temporary: true) }
     }

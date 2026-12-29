@@ -46,6 +46,7 @@ add_executable(${target} WIN32 MACOSX_BUNDLE
 
 if(APPLE AND MAC_PERSONAL_BUILD)
   target_sources(${target} PRIVATE ../res/boltflow.qrc)
+  add_dependencies(${target} app_translations)
 endif()
 
 target_link_libraries(

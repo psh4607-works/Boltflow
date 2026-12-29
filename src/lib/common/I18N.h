@@ -75,6 +75,7 @@ private:
   I18N(const I18N &other) = delete;
   ~I18N() override = default;
   void detectLanguages();
+  void applyLanguage(const QString &code);
 
   QMap<QString, QStringList> m_translations;
   QMap<QString, QString> m_nameMap;

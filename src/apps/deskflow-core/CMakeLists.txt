@@ -55,8 +55,9 @@ if(APPLE AND MAC_PERSONAL_BUILD)
       OUTPUT "${window_object}"
       COMMAND xcrun swiftc -parse-as-library -whole-module-optimization -O
               -target "${CMAKE_SYSTEM_PROCESSOR}-apple-macosx${CMAKE_OSX_DEPLOYMENT_TARGET}"
+              -import-objc-header "${CMAKE_CURRENT_SOURCE_DIR}/WindowTranslations.h"
               -module-name DeskflowWindows -emit-object ${window_files} -o "${window_object}"
-      DEPENDS ${window_files}
+      DEPENDS ${window_files} WindowTranslations.h
       VERBATIM
     )
     target_sources(${target} PRIVATE "${window_object}")

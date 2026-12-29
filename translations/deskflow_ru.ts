@@ -487,6 +487,86 @@ Do you want to connect to the server?
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Power…</source>
+        <translation>Питание…</translation>
+    </message>
+    <message>
+        <source>Thunderbolt automatic</source>
+        <translation>Автоподключение Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Find a paired Mac on the Thunderbolt Bridge using Bonjour.</source>
+        <translation>Найти сопряжённый Mac через мост Thunderbolt с помощью Bonjour.</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Вручную</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Порт</translation>
+    </message>
+    <message>
+        <source>Discovers paired Macs over Thunderbolt</source>
+        <translation>Поиск сопряжённых Mac через Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Connected via direct IPv4</source>
+        <translation>Прямое подключение по IPv4</translation>
+    </message>
+    <message>
+        <source>Connecting via direct IPv4…</source>
+        <translation>Прямое подключение по IPv4…</translation>
+    </message>
+    <message>
+        <source>Cable connected</source>
+        <translation>Кабель подключён</translation>
+    </message>
+    <message>
+        <source>Connected via Thunderbolt</source>
+        <translation>Подключено через Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Waiting for a client…</source>
+        <translation>Ожидание клиента…</translation>
+    </message>
+    <message>
+        <source>Connecting via Thunderbolt…</source>
+        <translation>Подключение через Thunderbolt…</translation>
+    </message>
+    <message>
+        <source>%1 · Cable connected</source>
+        <translation>%1 · Кабель подключён</translation>
+    </message>
+    <message>
+        <source>macOS (restart %1 after changes)</source>
+        <translation>macOS (после изменений перезапустите %1)</translation>
+    </message>
+    <message>
+        <source>Server • Remote Caps Lock sends Control+Space</source>
+        <translation>Сервер • Отправлять Control+Пробел при удалённом нажатии Caps Lock</translation>
+    </message>
+    <message>
+        <source>Server • Trackpad shortcuts</source>
+        <translation>Сервер • Жесты трекпада</translation>
+    </message>
+    <message>
+        <source>Client • Move pointer out of Dock on departure</source>
+        <translation>Клиент • Убирать указатель из Dock при уходе с экрана</translation>
+    </message>
+    <message>
+        <source>Direct link recovery</source>
+        <translation>Восстановление прямого подключения</translation>
+    </message>
+    <message>
+        <source>Block outgoing clipboard</source>
+        <translation>Блокировать отправку буфера обмена</translation>
+    </message>
+    <message>
+        <source>Block incoming clipboard</source>
+        <translation>Блокировать приём буфера обмена</translation>
+    </message>
+    <message>
         <source>This computer&apos;s name:</source>
         <translation>Имя этого компьютера:</translation>
     </message>
@@ -584,11 +664,11 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Invalid Computer Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Недопустимое имя компьютера</translation>
     </message>
     <message>
         <source>Computer name already exists</source>
-        <translation type="unfinished"></translation>
+        <translation>Это имя компьютера уже используется.</translation>
     </message>
     <message>
         <source>No IP Detected</source>
@@ -737,15 +817,15 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>Don&apos;t show this again</source>
-        <translation type="unfinished"></translation>
+        <translation>Больше не показывать</translation>
     </message>
     <message>
         <source>Missing Keyboard Layouts</source>
-        <translation type="unfinished"></translation>
+        <translation>Отсутствующие раскладки клавиатуры</translation>
     </message>
     <message>
         <source>&lt;p&gt;Keyboard layout support requires matching layouts on all computers. The following layouts from the other computer are not installed on this computer:&lt;/p&gt;&lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Please install them to enable support for these layouts.&lt;/p&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;p&gt;На компьютерах должны совпадать раскладки клавиатуры. На этом компьютере отсутствуют следующие раскладки.&lt;/p&gt;&lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Установите эти раскладки, чтобы использовать их.&lt;/p&gt;</translation>
     </message>
 </context>
 <context>
@@ -832,7 +912,7 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>A new client called &apos;%1&apos; has been accepted. You&apos;ll need to add it to your server&apos;s computer layout.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клиент «%1» принят. Добавьте его в схему компьютеров на сервере.</translation>
     </message>
     <message>
         <source>Ignore</source>
@@ -947,6 +1027,18 @@ Additionally, check you are able to %1 the server config file: %2</source>
 </context>
 <context>
     <name>ServerConfigDialog</name>
+    <message>
+        <source>Could not save the display arrangement.</source>
+        <translation>Не удалось сохранить расположение дисплеев.</translation>
+    </message>
+    <message>
+        <source>Arrange Displays</source>
+        <translation>Расположить дисплеи</translation>
+    </message>
+    <message>
+        <source>Manage Computers</source>
+        <translation>Управление компьютерами</translation>
+    </message>
     <message>
         <source>Server Configuration</source>
         <translation>Конфигурация сервера</translation>
@@ -1101,6 +1193,10 @@ Enabling this setting will disable the server config GUI.</source>
 </context>
 <context>
     <name>SettingsDialog</name>
+    <message>
+        <source>Use Power… in Thunderbolt automatic mode.</source>
+        <translation>В автоматическом режиме Thunderbolt используйте «Питание…».</translation>
+    </message>
     <message>
         <source>Preferences</source>
         <translation>Настройки</translation>
@@ -1324,6 +1420,14 @@ Enabling this setting will disable the server config GUI.</source>
 <context>
     <name>StatusBar</name>
     <message>
+        <source>Thunderbolt automatic connection pending</source>
+        <translation>Ожидание автоподключения Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Cable connected</source>
+        <translation>Кабель подключён</translation>
+    </message>
+    <message>
         <source>%1 is not running</source>
         <translation>%1 не запущен</translation>
     </message>
@@ -1435,6 +1539,206 @@ Enabling this setting will disable the server config GUI.</source>
     <message>
         <source>A computer with this name already exists</source>
         <translation type="unfinished">Компьютер с таким именем уже существует</translation>
+    </message>
+</context>
+<context>
+    <name>deskflow::gui::ThunderboltLink</name>
+    <message>
+        <source>Invalid server port</source>
+        <translation>Недопустимый порт сервера</translation>
+    </message>
+    <message>
+        <source>Looking for a Thunderbolt server…</source>
+        <translation>Поиск сервера Thunderbolt…</translation>
+    </message>
+    <message>
+        <source>Thunderbolt server ready</source>
+        <translation>Сервер Thunderbolt готов</translation>
+    </message>
+    <message>
+        <source>Multiple servers found. Select Manual to choose one.</source>
+        <translation>Найдено несколько серверов. Выберите один вручную.</translation>
+    </message>
+    <message>
+        <source>Invalid Thunderbolt server address</source>
+        <translation>Недопустимый адрес сервера Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Thunderbolt server found</source>
+        <translation>Сервер Thunderbolt найден</translation>
+    </message>
+    <message>
+        <source>Bonjour unavailable (%1). Check Local Network access.</source>
+        <translation>Bonjour недоступен (%1). Проверьте доступ к локальной сети.</translation>
+    </message>
+    <message>
+        <source>Enable TLS and peer fingerprint checks in Settings</source>
+        <translation>Включите TLS и проверку отпечатков в настройках</translation>
+    </message>
+    <message>
+        <source>Waiting for Thunderbolt IPv6 route…</source>
+        <translation>Ожидание маршрута IPv6 через Thunderbolt…</translation>
+    </message>
+    <message>
+        <source>Waiting for Thunderbolt cable…</source>
+        <translation>Ожидание кабеля Thunderbolt…</translation>
+    </message>
+    <message>
+        <source>Starting Bonjour…</source>
+        <translation>Запуск Bonjour…</translation>
+    </message>
+</context>
+<context>
+    <name>ThunderboltPowerDialog</name>
+    <message>
+        <source>Thunderbolt power settings</source>
+        <translation>Настройки питания Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Applies to this Mac during automatic connection. Screen lock stays in effect.</source>
+        <translation>Действует на этом Mac при автоподключении. Блокировка экрана сохраняется.</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Дисплей</translation>
+    </message>
+    <message>
+        <source>Wake display on Thunderbolt connection</source>
+        <translation>Включать дисплей при подключении Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Wake display when the remote pointer enters</source>
+        <translation>Включать дисплей при входе удалённого указателя</translation>
+    </message>
+    <message>
+        <source>Pointer entry applies only to the Mac receiving input.</source>
+        <translation>Эта настройка указателя действует только на управляемом Mac.</translation>
+    </message>
+    <message>
+        <source>System sleep</source>
+        <translation>Режим сна</translation>
+    </message>
+    <message>
+        <source>Prevent idle sleep while Thunderbolt is connected</source>
+        <translation>Не переходить в режим сна при подключении Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Only prevent sleep when connected to a power adapter</source>
+        <translation>Только при подключённом адаптере питания</translation>
+    </message>
+</context>
+<context>
+    <name>DisplayArrangement</name>
+    <message>
+        <source>Display arrangement</source>
+        <translation>Расположение дисплеев</translation>
+    </message>
+    <message>
+        <source>Connect both Macs via Thunderbolt to arrange displays.</source>
+        <translation>Соедините оба Mac через Thunderbolt для настройки дисплеев.</translation>
+    </message>
+    <message>
+        <source>Drag each client display. Move the pointer or a window across a green edge.</source>
+        <translation>Перетащите дисплеи клиента. Перемещайте указатель или окно через зелёный край.</translation>
+    </message>
+    <message>
+        <source>This layout applies only to Boltflow. macOS keeps its display arrangement.</source>
+        <translation>Расположение меняется только в Boltflow. Настройки macOS сохраняются.</translation>
+    </message>
+    <message>
+        <source>Connect every screen to the layout before saving.</source>
+        <translation>Соедините все экраны перед сохранением.</translation>
+    </message>
+    <message>
+        <source>Client</source>
+        <translation>Клиент</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>Сервер</translation>
+    </message>
+</context>
+<context>
+    <name>WindowShare</name>
+    <message>
+        <source>Actual Pixels</source>
+        <translation>Исходный размер</translation>
+    </message>
+    <message>
+        <source>Fit Window</source>
+        <translation>По размеру окна</translation>
+    </message>
+    <message>
+        <source>Stop Sharing</source>
+        <translation>Завершить показ</translation>
+    </message>
+    <message>
+        <source>Bring Back</source>
+        <translation>Вернуть</translation>
+    </message>
+    <message>
+        <source>Stop sharing and return the window to its original position</source>
+        <translation>Завершить показ и вернуть окно на прежнее место</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Copy Here</source>
+        <translation>Копировать сюда</translation>
+    </message>
+    <message>
+        <source>Choose a destination folder. Show the Finder path bar (⌥⌘P) for automatic detection.</source>
+        <translation>Выберите папку назначения. Для автоопределения включите строку пути Finder (⌥⌘P).</translation>
+    </message>
+    <message>
+        <source>Receiving</source>
+        <translation>Получение</translation>
+    </message>
+    <message>
+        <source>Sending</source>
+        <translation>Отправка</translation>
+    </message>
+    <message>
+        <source>Preparing transfer…</source>
+        <translation>Подготовка передачи…</translation>
+    </message>
+    <message>
+        <source>Items copied: %1</source>
+        <translation>Скопировано объектов: %1</translation>
+    </message>
+    <message>
+        <source>Transfer cancelled</source>
+        <translation>Передача отменена</translation>
+    </message>
+    <message>
+        <source>Invalid file information or size.</source>
+        <translation>Неверные данные или размер файла.</translation>
+    </message>
+    <message>
+        <source>Only regular files and folders can be copied. Check for links or special files.</source>
+        <translation>Копируются только обычные файлы и папки. Проверьте ссылки и специальные файлы.</translation>
+    </message>
+    <message>
+        <source>The source changed. Copy it again.</source>
+        <translation>Источник изменён. Повторите копирование.</translation>
+    </message>
+    <message>
+        <source>Choose a writable folder in Finder.</source>
+        <translation>Выберите в Finder папку с правом записи.</translation>
+    </message>
+    <message>
+        <source>File transfer timed out.</source>
+        <translation>Время передачи файла истекло.</translation>
+    </message>
+    <message>
+        <source>Waiting for the receiver or disconnected.</source>
+        <translation>Ожидание получателя или нет соединения.</translation>
+    </message>
+    <message>
+        <source>The other Mac cannot send the files. Check the source and permissions.</source>
+        <translation>Другой Mac не может отправить файлы. Проверьте источник и права доступа.</translation>
     </message>
 </context>
 </TS>
