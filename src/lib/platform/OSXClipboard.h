@@ -24,6 +24,7 @@ public:
 
   //! Test if clipboard is owned by deskflow
   static bool isOwnedByDeskflow();
+  bool hasFileURLs() const;
 
   // IClipboard overrides
   bool empty() override;

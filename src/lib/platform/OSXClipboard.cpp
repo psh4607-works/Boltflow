@@ -131,6 +131,14 @@ IClipboard::Time OSXClipboard::getTime() const
   return m_time;
 }
 
+bool OSXClipboard::hasFileURLs() const
+{
+  PasteboardItemID item = nullptr;
+  PasteboardFlavorFlags flags = 0;
+  return m_pboard && PasteboardGetItemIdentifier(m_pboard, 1, &item) == noErr &&
+         PasteboardGetItemFlavorFlags(m_pboard, item, CFSTR("public.file-url"), &flags) == noErr;
+}
+
 bool OSXClipboard::has(Format format) const
 {
   if (m_pboard == nullptr)

@@ -4,6 +4,13 @@ import Foundation
 import Network
 
 final class Link {
+  private let queue: DispatchQueue
+  private let files: Bool
+  private var channelCount: Int { files ? 1 : 2 }
+  init(fileQueue: DispatchQueue? = nil) {
+    files = fileQueue != nil
+    queue = fileQueue ?? .main
+  }
   var received: (Bool, Data) -> Void = { _, _ in }
   var ready: () -> Void = {}
   var stopped: (String) -> Void = { _ in }
@@ -14,12 +21,12 @@ final class Link {
   private func parameters(key: String, video: Bool) -> NWParameters {
     let tls = NWProtocolTLS.Options()
     let options = tls.securityProtocolOptions
-    let identity = Data("deskflow-windows-1-\(video)".utf8)
+    let identity = Data((files ? "deskflow-files-1" : "deskflow-windows-1-\(video)").utf8)
     func dispatch(_ data: Data) -> dispatch_data_t {
       data.withUnsafeBytes { DispatchData(bytes: $0) as dispatch_data_t }
     }
     sec_protocol_options_add_pre_shared_key(
-      options, dispatch(Data((key + String(video)).utf8)), dispatch(identity))
+      options, dispatch(Data((key + (files ? "files" : String(video))).utf8)), dispatch(identity))
     sec_protocol_options_append_tls_ciphersuite(options, tls_ciphersuite_t(rawValue: 0x00a8)!)
     sec_protocol_options_set_min_tls_protocol_version(options, .TLSv12)
     sec_protocol_options_set_max_tls_protocol_version(options, .TLSv12)
@@ -35,7 +42,7 @@ final class Link {
   }
   func start(host: String?, key: String, port: UInt16 = 24860, local: String? = nil) throws {
     guard UUID(uuidString: key) != nil, port > 0, port < 65535 else { throw NWError.posix(.EINVAL) }
-    for video in [false, true] {
+    for video in files ? [false] : [false, true] {
       let endpoint = NWEndpoint.Port(rawValue: port + (video ? 1 : 0))!
       let params = parameters(key: key, video: video)
       if let local {
@@ -51,7 +58,7 @@ final class Link {
           if case .failed(let error) = state { self?.fail(error.localizedDescription) }
         }
         listeners.append(listener)
-        listener.start(queue: .main)
+        listener.start(queue: queue)
       }
     }
   }
@@ -66,9 +73,9 @@ final class Link {
       switch state {
       case .ready:
         self.active.insert(video)
-        if self.active.count == 2 {
+        if self.active.count == self.channelCount {
           for listener in self.listeners { listener.cancel() }
-          self.read(true)
+          if !self.files { self.read(true) }
           self.read(false)
           self.ready()
         }
@@ -76,12 +83,12 @@ final class Link {
       default: break
       }
     }
-    c.start(queue: .main)
-    DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
-      if self?.active.count != 2 { self?.fail("Connection timeout") }
+    c.start(queue: queue)
+    queue.asyncAfter(deadline: .now() + 15) { [weak self] in
+      if let self, self.active.count != self.channelCount { self.fail("Connection timeout") }
     }
   }
-  private func limit(_ video: Bool) -> Int { video ? Frame.maxBytes : 16384 }
+  private func limit(_ video: Bool) -> Int { files ? 524320 : (video ? Frame.maxBytes : 16384) }
   private func read(_ video: Bool, size: Int? = nil) {
     let n = size ?? 4
     connections[video]?.receive(minimumIncompleteLength: n, maximumLength: n) {
@@ -106,7 +113,8 @@ final class Link {
     }
   }
   func send(_ data: Data, video: Bool, done: @escaping () -> Void = {}) {
-    guard active.count == 2, !data.isEmpty, data.count <= limit(video), let c = connections[video]
+    guard active.count == channelCount, !data.isEmpty, data.count <= limit(video),
+      let c = connections[video]
     else {
       done()
       return

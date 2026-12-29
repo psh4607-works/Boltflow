@@ -258,7 +258,9 @@ private:
   // test if a switch is permitted.  this includes testing user
   // options like switch delay and tracking any state required to
   // implement them.  returns true iff a switch is permitted.
-  bool isSwitchOkay(BaseClientProxy *dst, Direction, int32_t x, int32_t y, int32_t xActive, int32_t yActive);
+  bool isSwitchOkay(
+      BaseClientProxy *dst, Direction, int32_t x, int32_t y, int32_t xActive, int32_t yActive, bool draggingFiles = false
+  );
 
   // update switch state due to a mouse move at \p x, \p y that
   // doesn't switch computers.
@@ -476,4 +478,7 @@ private:
   bool m_defaultLockToComputerState = false;
   bool m_disableLockToComputer = false;
   bool m_enableClipboard = true;
+#ifdef Q_OS_MACOS
+  bool m_fileButtonDown = false;
+#endif
 };

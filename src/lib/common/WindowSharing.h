@@ -21,4 +21,6 @@ inline void (*startWindowSharing)(IStream *, WindowEdge) = nullptr;
 inline int32_t (*displayMove)(uintptr_t, int32_t, int32_t, int32_t, int32_t *, int32_t *, int32_t *, int32_t *) =
     nullptr;
 inline void (*stopWindowSharing)(IStream *) = nullptr;
+enum FileDragEvent : int32_t { DragReady, DragCrossed, DragReleased, DragCancelled };
+inline int32_t (*fileDrag)(int32_t, int32_t, int32_t, int32_t) = nullptr;
 } // namespace deskflow

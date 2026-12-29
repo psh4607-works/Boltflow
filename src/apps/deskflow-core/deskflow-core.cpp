@@ -8,11 +8,13 @@
 
 #include "CoreArgParser.h"
 #ifdef DESKFLOW_WINDOW_SHARING
+#include "common/Settings.h"
 #include "common/WindowSharing.h"
 #include "io/StreamFilter.h"
 #include "net/SecureSocket.h"
 
-extern "C" void deskflowWindowStart(uintptr_t, const char *, const char *, const char *, int);
+extern "C" void deskflowWindowStart(uintptr_t, const char *, const char *, const char *, int, int);
+extern "C" int32_t deskflowFileDrag(int32_t, int32_t, int32_t, int32_t);
 extern "C" void deskflowWindowStop(uintptr_t);
 extern "C" int32_t deskflowDisplayMove(uintptr_t, int32_t, int32_t, int32_t, int32_t *, int32_t *, int32_t *, int32_t *);
 
@@ -24,8 +26,15 @@ static void attachWindowChannel(deskflow::IStream *stream, deskflow::WindowEdge 
   QByteArray key;
   if (!socket || !socket->windowChannel(local, peer, key))
     return;
+  int files = 0;
+  if (Settings::value(Settings::Server::EnableClipboard).toBool()) {
+    if (!Settings::value(Settings::Mac::BlockClipboardSend).toBool())
+      files |= 1;
+    if (!Settings::value(Settings::Mac::BlockClipboardReceive).toBool())
+      files |= 2;
+  }
   deskflowWindowStart(
-      reinterpret_cast<uintptr_t>(stream), qPrintable(local), qPrintable(peer), key.constData(), static_cast<int>(edge)
+      reinterpret_cast<uintptr_t>(stream), qPrintable(local), qPrintable(peer), key.constData(), static_cast<int>(edge), files
   );
   key.fill(0);
 }
@@ -168,6 +177,7 @@ int main(int argc, char **argv)
 #ifdef DESKFLOW_WINDOW_SHARING
     deskflow::startWindowSharing = attachWindowChannel;
     deskflow::displayMove = deskflowDisplayMove;
+    deskflow::fileDrag = deskflowFileDrag;
     deskflow::stopWindowSharing = [](deskflow::IStream *stream) {
       deskflowWindowStop(reinterpret_cast<uintptr_t>(stream));
     };

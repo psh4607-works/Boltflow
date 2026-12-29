@@ -235,7 +235,8 @@ void *OSXComputer::getEventTarget() const
 
 bool OSXComputer::getClipboard(ClipboardID, IClipboard *dst) const
 {
-  if (Settings::value(Settings::Mac::BlockClipboardSend).toBool())
+  if (Settings::value(Settings::Mac::BlockClipboardSend).toBool() ||
+      (Settings::thunderboltAuto() && m_pasteboard.hasFileURLs()))
     return false;
   Clipboard::copy(dst, &m_pasteboard);
   return true;
@@ -940,7 +941,8 @@ bool OSXComputer::setClipboard(ClipboardID, const IClipboard *src)
 void OSXComputer::checkClipboards()
 {
   LOG_VERBOSE("checking clipboard");
-  if (m_pasteboard.synchronize() && !Settings::value(Settings::Mac::BlockClipboardSend).toBool()) {
+  if (m_pasteboard.synchronize() && !Settings::value(Settings::Mac::BlockClipboardSend).toBool() &&
+      !(Settings::thunderboltAuto() && m_pasteboard.hasFileURLs())) {
     LOG_DEBUG("clipboard changed");
     sendClipboardEvent(EventTypes::ClipboardGrabbed, kClipboardClipboard);
     sendClipboardEvent(EventTypes::ClipboardGrabbed, kClipboardSelection);

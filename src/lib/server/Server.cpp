@@ -823,7 +823,8 @@ void Server::avoidJumpZone(const BaseClientProxy *dst, Direction dir, int32_t &x
 }
 
 bool Server::isSwitchOkay(
-    BaseClientProxy *newComputer, Direction dir, int32_t x, int32_t y, int32_t xActive, int32_t yActive
+    BaseClientProxy *newComputer, Direction dir, int32_t x, int32_t y, int32_t xActive, int32_t yActive,
+    bool draggingFiles
 )
 {
   LOG_VERBOSE("try to leave \"%s\" on %s", getName(m_active).c_str(), Config::dirName(dir));
@@ -895,7 +896,7 @@ bool Server::isSwitchOkay(
   }
 
   // ignore if mouse is locked to computer and don't try to switch later
-  if (!preventSwitch && isLockedToComputer()) {
+  if (!preventSwitch && (draggingFiles ? isLockedToComputerServer() : isLockedToComputer())) {
     LOG_VERBOSE("locked to computer");
     preventSwitch = true;
     stopSwitch();
@@ -1582,6 +1583,10 @@ void Server::onScreensaver(bool activated)
 
 void Server::onKeyDown(KeyID id, KeyModifierMask mask, KeyButton button, const std::string &lang, const char *computers)
 {
+#ifdef Q_OS_MACOS
+  if (id == kKeyEscape && m_fileButtonDown && deskflow::fileDrag)
+    deskflow::fileDrag(deskflow::DragCancelled, 0, 0, 0);
+#endif
   LOG_VERBOSE("onKeyDown id=%d mask=0x%04x button=0x%04x lang=%s", id, mask, button, lang.c_str());
   assert(m_active != nullptr);
 
@@ -1640,6 +1645,10 @@ void Server::onKeyRepeat(KeyID id, KeyModifierMask mask, int32_t count, KeyButto
 
 void Server::onMouseDown(ButtonID id)
 {
+#ifdef Q_OS_MACOS
+  if (id == kButtonLeft)
+    m_fileButtonDown = true;
+#endif
   LOG_VERBOSE("onMouseDown id=%d", id);
   assert(m_active != nullptr);
 
@@ -1649,6 +1658,13 @@ void Server::onMouseDown(ButtonID id)
 
 void Server::onMouseUp(ButtonID id)
 {
+#ifdef Q_OS_MACOS
+  if (id == kButtonLeft && m_fileButtonDown) {
+    m_fileButtonDown = false;
+    if (deskflow::fileDrag && deskflow::fileDrag(deskflow::DragReleased, m_active == m_primaryClient, m_x, m_y))
+      return;
+  }
+#endif
   LOG_VERBOSE("onMouseUp id=%d", id);
   assert(m_active != nullptr);
 
@@ -1677,8 +1693,12 @@ int Server::routeDisplayMotion(int32_t oldX, int32_t oldY)
     noSwitch(m_x, m_y);
   } else {
     auto *destination = primary ? peer : m_primaryClient;
-    if (isSwitchOkay(destination, static_cast<Direction>(edge), tx, ty, m_x, m_y)) {
+    const bool files = m_enableClipboard && m_fileButtonDown && deskflow::fileDrag &&
+                       deskflow::fileDrag(deskflow::DragReady, primary, 0, 0);
+    if (isSwitchOkay(destination, static_cast<Direction>(edge), tx, ty, m_x, m_y, files)) {
       switchComputer(destination, tx, ty, false);
+      if (files && m_active == destination)
+        deskflow::fileDrag(deskflow::DragCrossed, primary, tx, ty);
       return 1;
     }
   }

@@ -31,6 +31,17 @@ Incoming frames use the source backing resolution up to 6,144 pixels per side an
 
 Clicks and scrolling are addressed to the captured window using its current position, including while parked. This requires the private CoreGraphics function `CGEventSetWindowLocation`. If macOS does not provide it, Deskflow drops these events to avoid sending input to the wrong location. Keyboard input still requires an unambiguous focused source window.
 
+## Finder file transfers
+
+Install matching builds on both Macs and enable clipboard sharing for the desired direction. The existing Deskflow core opens a separate TLS connection on TCP 24862 over the paired Thunderbolt link. No Apple account or additional app is required.
+
+- In Finder, select files or folders and press ⌘C. Focus the destination folder in Finder on the other Mac and press ⌘V. The copy offer contains an identifier and item count. File contents are read on request. A new clipboard selection or a disconnect invalidates the offer.
+- With the server's pointing device, drag a Finder selection across a connected display edge in either direction. Release over a Finder folder, window or desktop to copy. Press Escape before dropping to cancel. The originals stay in place. Dropping into another app is unsupported.
+- If Finder cannot identify the destination, Deskflow asks you to choose a folder. Enabling Finder's path bar with ⌥⌘P helps identify empty folders.
+- Cancel an active transfer using the progress panel. Deskflow stages files in the destination and removes incomplete data on cancellation or disconnect. It adds a number to conflicting names. Each direction supports one active transfer.
+
+Each selection supports up to 100,000 entries including directories and up to 128 levels. Use regular files and folders. Symbolic links and special files are rejected. Copies preserve file contents and folder structure. Permissions, timestamps and extended attributes are not transferred.
+
 ## Transport and verification
 
 After Deskflow has accepted the peer and verified both certificates, the core uses an OpenSSL TLS exporter to derive a per-connection key in memory. The window control and JPEG video streams are separate TLS connections on TCP 24860 and 24861, bound to the current link-local address. The server supplies the opposite edge to the client. Channel retries use backoff and stop when the owning Deskflow connection ends. The feature is inactive in manual mode.
@@ -41,4 +52,4 @@ Run the following from the repository root in a logged-in macOS session. The opt
 DESKFLOW_CAPTURE_TEST=1 swift test --package-path src/lib/window-share --scratch-path build-personal/window-tests
 ```
 
-On each Mac, check the Deskflow log for `window channel ready` and the expected edge. Verify that the same core process owns all three connections. Test both directions with disposable documents. Confirm that text selection alone does not send a window, a committed Korean character is delivered once, closing the viewer stops the stream and reattaching the cable never resumes a previously shared window.
+On each Mac, check the Deskflow log for `window channel ready` and the expected edge. With file sharing enabled, verify that the same core process owns all four connections. Test both directions with disposable documents. Confirm that text selection alone does not send a window, a committed Korean character is delivered once, closing the viewer stops the stream and reattaching the cable never resumes a previously shared window.

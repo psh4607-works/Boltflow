@@ -8,7 +8,7 @@ import ScreenCaptureKit
 @_cdecl("deskflowWindowStart")
 public func deskflowWindowStart(
   _ token: UInt, _ local: UnsafePointer<CChar>, _ peer: UnsafePointer<CChar>,
-  _ secret: UnsafePointer<CChar>, _ side: Int32
+  _ secret: UnsafePointer<CChar>, _ side: Int32, _ files: Int32
 ) {
   guard let edge = Edge(rawValue: Int(side)) else { return }
   let address = String(cString: local)
@@ -19,6 +19,7 @@ public func deskflowWindowStart(
     owner.cable.stop()
     owner.server = host == nil
     owner.token = token
+    FinderTransfer.shared.start(local: address, host: host, key: key, permissions: files)
     owner.cable.start(local: address, host: host, key: key, edge: edge)
   }
 }
@@ -29,6 +30,7 @@ public func deskflowWindowStop(_ token: UInt) {
   DispatchQueue.main.async {
     let owner = WindowTransfer.shared
     if owner.token == token {
+      FinderTransfer.shared.stop()
       owner.cable.stop()
       owner.token = nil
       CursorRouting.shared.clear(token)
