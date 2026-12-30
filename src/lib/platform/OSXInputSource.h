@@ -17,6 +17,9 @@
 class OSXInputSource
 {
 public:
+  static constexpr auto abc = "com.apple.keylayout.ABC";
+  static constexpr auto korean = "com.apple.inputmethod.Korean.2SetKorean";
+
   struct Snapshot
   {
     std::shared_ptr<const __CFData> data;
@@ -59,8 +62,6 @@ public:
         return;
 
       const auto currentId = sourceId(current.get());
-      constexpr auto abc = "com.apple.keylayout.ABC";
-      constexpr auto korean = "com.apple.inputmethod.Korean.2SetKorean";
       if (currentId != abc && currentId != korean)
         return;
       const auto desired = currentId == abc ? korean : abc;

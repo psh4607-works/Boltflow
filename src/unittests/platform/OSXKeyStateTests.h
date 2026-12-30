@@ -21,6 +21,8 @@ private Q_SLOTS:
   void activeGroupMatchesSelectedInputSource();
   void imeGroupPrefersInputSourceOverLayout();
   void controlSpaceFromExternalKeyboard();
+  void controlSpaceBeforeLanguageSync();
+  void firstLetterSyncsKorean();
   void fakePollShift();
   void fakePollChar();
   void fakePollCharWithModifier();

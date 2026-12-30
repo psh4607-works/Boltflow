@@ -122,6 +122,95 @@ void OSXKeyStateTests::imeGroupPrefersInputSourceOverLayout()
   QVERIFY(!source.activeGroup(groups));
 }
 
+namespace {
+// Inspect the generated sequence without injecting any system keys.
+class RecordingKeyState : public OSXKeyState
+{
+public:
+  using OSXKeyState::OSXKeyState;
+  int32_t active = 0;
+  std::vector<KeyButton> pressed;
+  std::vector<int> groups;
+  int32_t pollActiveGroup() const override
+  {
+    return active;
+  }
+  void fakeKey(const Keystroke &key) override
+  {
+    if (key.m_type == Keystroke::KeyType::Group) {
+      groups.push_back(key.m_data.m_group.m_group);
+    } else if (key.m_data.m_button.m_press) {
+      pressed.push_back(key.m_data.m_button.m_button);
+    }
+  }
+};
+
+bool hasKoreanPair()
+{
+  const void *keys[] = {kTISPropertyInputSourceCategory};
+  const void *values[] = {kTISCategoryKeyboardInputSource};
+  AutoCFDictionary filter(CFDictionaryCreate(nullptr, keys, values, 1, nullptr, nullptr), CFRelease);
+  AutoCFArray sources(TISCreateInputSourceList(filter.get(), false), CFRelease);
+  const auto id = [&](int index) {
+    auto source = (TISInputSourceRef)CFArrayGetValueAtIndex(sources.get(), index);
+    return OSXInputSource::stringValue((CFStringRef)TISGetInputSourceProperty(source, kTISPropertyInputSourceID));
+  };
+  return sources && CFArrayGetCount(sources.get()) >= 2 && id(0) == OSXInputSource::abc &&
+         id(1) == OSXInputSource::korean;
+}
+} // namespace
+
+void OSXKeyStateTests::controlSpaceBeforeLanguageSync()
+{
+  if (!hasKoreanPair())
+    QSKIP("Requires ABC and Korean Two-Set");
+
+  EventQueue eventQueue;
+  for (int active : {0, 1}) {
+    for (const auto *language : {"ko", "en"}) {
+      RecordingKeyState client(&eventQueue, {"en", "ko"}, true);
+      client.active = active;
+      int switches = 0;
+      client.setInputSourceToggle([&] {
+        ++switches;
+        client.active = 1 - client.active;
+        return true;
+      });
+      client.updateKeyMap();
+
+      client.fakeKeyDown(kKeyControl_L, KeyModifierControl, kVK_Control + 1, language);
+      client.fakeKeyDown(' ', KeyModifierControl, kVK_Space + 1, language);
+      client.fakeKeyUp(kVK_Space + 1);
+      client.fakeKeyUp(kVK_Control + 1);
+      QCOMPARE(switches, 1);
+      QVERIFY2(client.groups.empty(), "Control must not sync the layout before Space toggles it");
+      QCOMPARE(client.pressed, std::vector<KeyButton>{kVK_Control + 1});
+
+      client.fakeKeyDown('a', 0, 1, language);
+      client.fakeKeyUp(1);
+      QCOMPARE(client.pressed.back(), 1);
+      QVERIFY2(client.groups.empty(), "Typing must preserve the manually selected language");
+    }
+  }
+}
+
+void OSXKeyStateTests::firstLetterSyncsKorean()
+{
+  if (!hasKoreanPair())
+    QSKIP("Requires ABC and Korean Two-Set");
+
+  EventQueue eventQueue;
+  for (bool sync : {false, true}) {
+    RecordingKeyState client(&eventQueue, {"en", "ko"}, sync);
+    client.setInputSourceToggle([] { return true; });
+    client.updateKeyMap();
+    client.fakeKeyDown('a', 0, 1, "ko");
+    client.fakeKeyUp(1);
+    QCOMPARE(client.pressed, std::vector<KeyButton>{1});
+    QCOMPARE(client.groups, sync ? std::vector<int>{1} : std::vector<int>{});
+  }
+}
+
 void OSXKeyStateTests::controlSpaceFromExternalKeyboard()
 {
   deskflow::KeyMap keyMap;
@@ -139,26 +228,6 @@ void OSXKeyStateTests::controlSpaceFromExternalKeyboard()
   QCOMPARE(keys, OSXKeyState::KeyIDs{' '});
   QCOMPARE(mask, KeyModifierControl);
 
-  // Inspect the generated sequence without injecting any system keys.
-  class RecordingKeyState : public OSXKeyState
-  {
-  public:
-    using OSXKeyState::OSXKeyState;
-    std::vector<KeyButton> pressed;
-    std::vector<int> groups;
-    int32_t pollActiveGroup() const override
-    {
-      return 0;
-    }
-    void fakeKey(const Keystroke &key) override
-    {
-      if (key.m_type == Keystroke::KeyType::Group) {
-        groups.push_back(key.m_data.m_group.m_group);
-      } else if (key.m_data.m_button.m_press) {
-        pressed.push_back(key.m_data.m_button.m_button);
-      }
-    }
-  };
   RecordingKeyState client(&eventQueue, {"en", "ko"}, true);
   client.updateKeyMap();
   client.fakeKeyDown(' ', mask, button, "ko");

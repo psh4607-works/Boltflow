@@ -391,6 +391,12 @@ void OSXKeyState::fakeKeyDown(KeyID id, KeyModifierMask mask, KeyButton button, 
     m_localInputSource = true;
     return;
   }
+  // Control arrives before Space. Syncing it to the server first can make the
+  // subsequent toggle return to the client's original input source.
+  if (m_localInputSource || (m_toggleInputSource && (id == kKeyControl_L || id == kKeyControl_R))) {
+    KeyState::fakeKeyDown(id, mask, button, {});
+    return;
+  }
   KeyState::fakeKeyDown(id, mask, button, lang);
 }
 
@@ -525,6 +531,8 @@ void OSXKeyState::getKeyMap(deskflow::KeyMap &keyMap)
   }
 
   uint32_t keyboardType = LMGetKbdType();
+  const auto abc = m_groupMap.find(OSXInputSource::abc);
+  const auto korean = m_groupMap.find(OSXInputSource::korean);
   for (int32_t g = 0; g < numGroups; ++g) {
     // add special keys
     getKeyMapForSpecialKeys(keyMap, g);
@@ -538,6 +546,13 @@ void OSXKeyState::getKeyMap(deskflow::KeyMap &keyMap)
     {
       std::scoped_lock lock(g_tisMutex);
       resourceRef = (CFDataRef)TISGetInputSourceProperty(keyboardLayout, kTISPropertyUnicodeKeyLayoutData);
+      // Two-Set has no key table of its own. Keep the Korean group while
+      // looking up the same physical ABC keys used by the Mac sender.
+      if (!resourceRef && m_toggleInputSource && korean != m_groupMap.end() && g == korean->second &&
+          abc != m_groupMap.end()) {
+        auto physical = (TISInputSourceRef)CFArrayGetValueAtIndex(m_groups.get(), abc->second);
+        resourceRef = (CFDataRef)TISGetInputSourceProperty(physical, kTISPropertyUnicodeKeyLayoutData);
+      }
     }
 
     layoutValid = resourceRef != nullptr;
